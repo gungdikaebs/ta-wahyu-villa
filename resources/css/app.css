@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --color-villa-cream: #f8f2e9;
+    --color-villa-card: #fffaf4;
+    --color-villa-ink: #37291f;
+    --color-villa-muted: #68584a;
+    --color-villa-line: #e5d8c9;
+    --color-villa-accent: #68452d;
+    --color-villa-dark: #3b271c;
+    --color-villa-tint: #f0e6d8;
+    --color-villa-accent-ink: #fffaf4;
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+.villa-wrap,
+.villa-auth .wrap {
+    width: min(100% - 2.5rem, 75rem);
+    margin-inline: auto;
+}
+
+.villa-section-title {
+    /* display: flex; */
+    /* align-items: center; */
+    /* gap: 0.75rem; */
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.35rem, 2vw, 1.8rem);
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--color-villa-dark);
+}
+
+.villa-section-title::before {
+    content: '';
+    width: 1.75rem;
+    height: 1px;
+    flex-shrink: 0;
+    background: var(--color-villa-accent);
+}
+
+.villa-serif {
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+html:has(.villa-site) {
+    scroll-padding-top: 5rem;
+}
+
+.villa-site :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 5px;
+}
+
+.villa-auth :focus-visible,
+.villa-dashboard :focus-visible {
+    outline-color: var(--color-villa-accent);
+    outline-offset: 3px;
+}
+
+.villa-dashboard {
+    --color-villa-cream: #ffffff;
+    --color-villa-card: #ffffff;
+    --color-villa-ink: #262626;
+    --color-villa-muted: #525252;
+    --color-villa-line: #e5e7eb;
+    --color-villa-tint: #f5f5f5;
+    --color-villa-accent: #68452d;
+    --color-villa-dark: #3b271c;
+    --color-villa-accent-ink: #ffffff;
+    color-scheme: light;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .villa-site [data-enter] {
+        animation: villa-enter 480ms ease-out both;
+    }
+
+    .villa-site [data-enter='media'] {
+        animation-delay: 80ms;
+    }
+
+    @keyframes villa-enter {
+        from {
+            opacity: 0;
+            transform: translateY(9px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
