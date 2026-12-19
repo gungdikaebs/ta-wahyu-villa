@@ -24,5 +24,41 @@
             <circle cx="10.5" cy="10.5" r="6.5" />
             <path d="m16 16 5 5" />
             @break
+        @case('dashboard')
+            <rect x="3" y="3" width="7.5" height="8.5" rx="1.5" />
+            <rect x="13.5" y="3" width="7.5" height="5.5" rx="1.5" />
+            <rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1.5" />
+            <rect x="3" y="14.5" width="7.5" height="6.5" rx="1.5" />
+            @break
+        @case('building')
+            <path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16" />
+            <path d="M15 10h3a2 2 0 0 1 2 2v9" />
+            <path d="M2 21h20M8 7h3m-3 4h3m-3 4h3" />
+            @break
+        @case('users')
+            <circle cx="9" cy="8" r="3.5" />
+            <path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5" />
+            <circle cx="16.5" cy="9" r="2.5" />
+            <path d="M17.5 14.8c2 .5 3.5 2 3.5 5.2" />
+            @break
+        @case('globe')
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.6 9h16.8M3.6 15h16.8" />
+            <path d="M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18Z" />
+            @break
+        @case('logout')
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="M16 17l5-5-5-5M21 12H9" />
+            @break
+        @case('plus')
+            <path d="M12 5v14M5 12h14" />
+            @break
+        @case('clipboard')
+            <rect x="5" y="4" width="14" height="17" rx="2" />
+            <path d="M9 4.5h6a1 1 0 0 0-1-1.5h-4a1 1 0 0 0-1 1.5ZM9 10h6M9 14h6" />
+            @break
+        @case('arrow-right')
+            <path d="M5 12h14m-6-6 6 6-6 6" />
+            @break
     @endswitch
 </svg>

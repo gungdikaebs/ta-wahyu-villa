@@ -57,21 +57,160 @@ html:has(.villa-site) {
 
 .villa-auth :focus-visible,
 .villa-dashboard :focus-visible {
-    outline-color: var(--color-villa-accent);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-villa-accent);
+    outline-offset: 2px;
+    transition: none;
 }
 
 .villa-dashboard {
-    --color-villa-cream: #ffffff;
+    --color-villa-cream: #f7f7f6;
     --color-villa-card: #ffffff;
-    --color-villa-ink: #262626;
-    --color-villa-muted: #525252;
-    --color-villa-line: #e5e7eb;
-    --color-villa-tint: #f5f5f5;
+    --color-villa-ink: #1c1917;
+    --color-villa-muted: #57534e;
+    --color-villa-line: #e5e5e3;
+    --color-villa-tint: #f3f1ee;
     --color-villa-accent: #68452d;
-    --color-villa-dark: #3b271c;
+    --color-villa-dark: #4a301e;
     --color-villa-accent-ink: #ffffff;
+    --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     color-scheme: light;
+}
+
+.villa-skip-link {
+    position: fixed;
+    top: -9999px;
+    left: 1rem;
+    z-index: 60;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border-radius: 0.5rem;
+    background: var(--color-villa-accent);
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-villa-accent-ink);
+}
+
+.villa-skip-link:focus-visible {
+    top: 0.75rem;
+}
+
+.villa-dashboard .villa-btn-primary,
+.villa-dashboard .villa-btn-secondary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0 1.125rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    transition:
+        background-color 120ms var(--m-ease),
+        border-color 120ms var(--m-ease),
+        color 120ms var(--m-ease),
+        transform 90ms var(--m-ease);
+}
+
+.villa-dashboard .villa-btn-primary {
+    border: 1px solid var(--color-villa-accent);
+    background: var(--color-villa-accent);
+    color: var(--color-villa-accent-ink);
+}
+
+.villa-dashboard .villa-btn-secondary {
+    border: 1px solid var(--color-villa-line);
+    background: var(--color-villa-card);
+    color: var(--color-villa-ink);
+}
+
+.villa-dashboard .villa-btn-primary:active,
+.villa-dashboard .villa-btn-secondary:active {
+    transform: translateY(1px) scale(0.985);
+}
+
+.villa-dashboard .villa-card-link {
+    transition:
+        transform 120ms var(--m-ease),
+        border-color 120ms var(--m-ease),
+        box-shadow 120ms var(--m-ease);
+}
+
+.villa-dashboard .villa-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding-bottom: 2px;
+    background-image:
+        linear-gradient(currentColor, currentColor),
+        linear-gradient(color-mix(in oklab, currentColor 28%, transparent), color-mix(in oklab, currentColor 28%, transparent));
+    background-repeat: no-repeat;
+    background-size: 0% 1px, 100% 1px;
+    background-position: right 0 bottom 0, 0 100%;
+    transition:
+        background-size 120ms var(--m-ease),
+        color 120ms var(--m-ease);
+}
+
+.villa-dashboard .villa-link:is(:hover, :focus-visible) {
+    background-size: 100% 1px, 100% 1px;
+    background-position: left 0 bottom 0, 0 100%;
+    transition-duration: 150ms;
+}
+
+.villa-dashboard .villa-arrow {
+    transition: transform 120ms var(--m-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .villa-dashboard .villa-btn-primary:hover {
+        background: var(--color-villa-dark);
+        border-color: var(--color-villa-dark);
+        transform: translateY(-1px);
+        transition-duration: 150ms, 150ms, 150ms, 90ms;
+    }
+
+    .villa-dashboard .villa-btn-secondary:hover {
+        background: var(--color-villa-tint);
+        border-color: color-mix(in oklab, var(--color-villa-ink) 26%, transparent);
+        transform: translateY(-1px);
+        transition-duration: 150ms, 150ms, 150ms, 90ms;
+    }
+
+    .villa-dashboard .villa-card-link:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in oklab, var(--color-villa-ink) 22%, transparent);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 14px 32px -20px rgb(28 25 23 / 0.18);
+        transition-duration: 180ms;
+    }
+
+    .villa-dashboard :is(a, button):hover .villa-arrow {
+        transform: translateX(3px);
+        transition-duration: 150ms;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .villa-dashboard .villa-btn-primary,
+    .villa-dashboard .villa-btn-secondary,
+    .villa-dashboard .villa-card-link,
+    .villa-dashboard .villa-link,
+    .villa-dashboard .villa-arrow {
+        transition-property: background-color, border-color, color;
+    }
+
+    .villa-dashboard .villa-btn-primary:hover,
+    .villa-dashboard .villa-btn-primary:active,
+    .villa-dashboard .villa-btn-secondary:hover,
+    .villa-dashboard .villa-btn-secondary:active,
+    .villa-dashboard .villa-card-link:hover,
+    .villa-dashboard :is(a, button):hover .villa-arrow {
+        transform: none;
+    }
 }
 
 @media (prefers-reduced-motion: no-preference) {

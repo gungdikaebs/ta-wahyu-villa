@@ -1,70 +1,238 @@
+@php
+    $currentUser = auth()->user();
+    $pageTitle = $title ?? config('app.name', 'Wahyu Villa Canggu');
+    $initials = collect(explode(' ', trim($currentUser->name)))
+        ->filter()
+        ->take(2)
+        ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+        ->implode('');
+
+    $panelSubtitle = match (true) {
+        $currentUser->isAdmin() => 'Panel admin',
+        $currentUser->isOwner() => 'Panel pemilik',
+        default => 'Akun tamu',
+    };
+
+    if ($currentUser->isAdmin()) {
+        $primaryGroups = [
+            [
+                'heading' => 'Operasional villa',
+                'items' => [
+                    [
+                        'label' => 'Dashboard',
+                        'href' => route('admin.dashboard'),
+                        'icon' => 'dashboard',
+                        'active' => request()->routeIs('admin.dashboard'),
+                    ],
+                    [
+                        'label' => 'Kelola unit villa',
+                        'href' => route('admin.villa-units.index'),
+                        'icon' => 'building',
+                        'active' => request()->routeIs('admin.villa-units.*'),
+                    ],
+                    [
+                        'label' => 'Jadwal & reservasi',
+                        'href' => route('admin.schedule'),
+                        'icon' => 'calendar',
+                        'active' => request()->routeIs('admin.schedule'),
+                    ],
+                    [
+                        'label' => 'Kelola pelanggan',
+                        'href' => route('admin.customers.index'),
+                        'icon' => 'users',
+                        'active' => request()->routeIs('admin.customers.*'),
+                    ],
+                ],
+            ],
+        ];
+    } elseif ($currentUser->isOwner()) {
+        $primaryGroups = [
+            [
+                'heading' => 'Pemantauan villa',
+                'items' => [
+                    [
+                        'label' => 'Dashboard',
+                        'href' => route('owner.dashboard'),
+                        'icon' => 'dashboard',
+                        'active' => request()->routeIs('owner.dashboard'),
+                    ],
+                    [
+                        'label' => 'Jadwal villa',
+                        'href' => route('owner.schedule'),
+                        'icon' => 'calendar',
+                        'active' => request()->routeIs('owner.schedule'),
+                    ],
+                ],
+            ],
+        ];
+    } else {
+        $primaryGroups = [
+            [
+                'heading' => 'Akun saya',
+                'items' => [
+                    [
+                        'label' => 'Dashboard',
+                        'href' => route('dashboard'),
+                        'icon' => 'dashboard',
+                        'active' => request()->routeIs('dashboard'),
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    $sidebarGroups = [
+        ...$primaryGroups,
+        [
+            'heading' => 'Situs publik',
+            'items' => [
+                [
+                    'label' => 'Beranda villa',
+                    'href' => route('home'),
+                    'icon' => 'globe',
+                    'active' => false,
+                ],
+                [
+                    'label' => 'Katalog unit',
+                    'href' => route('villas.index'),
+                    'icon' => 'building',
+                    'active' => false,
+                ],
+                [
+                    'label' => 'Cek ketersediaan',
+                    'href' => route('availability.index'),
+                    'icon' => 'calendar',
+                    'active' => false,
+                ],
+            ],
+        ],
+    ];
+@endphp
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#ffffff">
+    <x-favicon />
 
-    <title>{{ $title ?? config('app.name', 'Tugas Akhir Booking') }}</title>
+    <title>{{ $pageTitle }} — {{ config('app.name', 'Wahyu Villa Canggu') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body class="villa-site villa-dashboard min-h-screen bg-villa-cream text-villa-ink antialiased">
-    <nav class="border-b border-villa-line bg-villa-card">
-        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-6">
-                <a href="{{ route('home') }}" class="flex items-center gap-2 text-base font-bold text-villa-ink">
-                    <span
-                        class="flex h-8 w-8 items-center justify-center rounded-lg bg-villa-accent text-xs font-semibold text-villa-accent-ink">
-                        TB
-                    </span>
-                    <span>{{ config('app.name', 'Tugas Akhir Booking') }}</span>
-                </a>
+    <a href="#dashboard-main" class="villa-skip-link">Lewati ke konten utama</a>
 
-                <div class="hidden items-center gap-4 sm:flex">
-                    <a href="{{ route('dashboard') }}"
-                        class="rounded-md px-3 py-1.5 text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-villa-tint text-villa-accent' : 'text-villa-muted hover:text-villa-ink' }}">
-                        Dashboard
+    <div data-dashboard-backdrop class="fixed inset-0 z-30 hidden bg-black/35 lg:hidden"></div>
+
+    <aside id="dashboard-sidebar" data-dashboard-sidebar
+        class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-villa-line bg-villa-card transition-transform duration-200 ease-out lg:translate-x-0">
+        <div class="flex h-16 shrink-0 items-center justify-between border-b border-villa-line px-4">
+            <a href="{{ route($currentUser->role->dashboardRouteName()) }}" class="flex min-h-11 items-center gap-3">
+                <span
+                    class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-villa-accent text-[13px] font-bold text-villa-accent-ink">
+                    WV
+                </span>
+                <span class="flex flex-col leading-tight">
+                    <span class="text-[15px] font-semibold tracking-tight text-villa-ink">Wahyu Villa</span>
+                    <span class="text-[13px] font-medium text-villa-muted">{{ $panelSubtitle }}</span>
+                </span>
+            </a>
+
+            <button type="button" data-dashboard-close aria-label="Tutup menu navigasi"
+                class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-villa-muted transition hover:bg-villa-tint hover:text-villa-ink lg:hidden">
+                <x-icon name="close" class="size-5" />
+            </button>
+        </div>
+
+        <nav aria-label="Navigasi dashboard" class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+            @foreach ($sidebarGroups as $group)
+                <div>
+                    <p class="px-3 text-[13px] font-medium text-villa-muted">
+                        {{ $group['heading'] }}
+                    </p>
+                    <ul class="mt-2 space-y-1">
+                        @foreach ($group['items'] as $item)
+                            <li>
+                                <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
+                                    class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] transition-colors {{ $item['active'] ? 'bg-villa-tint font-semibold text-villa-accent' : 'font-medium text-villa-ink/80 hover:bg-villa-tint/70 hover:text-villa-ink' }}">
+                                    <x-icon :name="$item['icon']"
+                                        class="size-4.5 shrink-0 {{ $item['active'] ? 'text-villa-accent' : 'text-villa-muted' }}" />
+                                    <span class="truncate">{{ $item['label'] }}</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+        </nav>
+
+        <div class="shrink-0 border-t border-villa-line bg-villa-card p-4">
+            <div class="flex items-center gap-3">
+                <span
+                    class="flex size-9 shrink-0 items-center justify-center rounded-full bg-villa-tint text-[13px] font-semibold text-villa-accent">
+                    {{ $initials !== '' ? $initials : 'U' }}
+                </span>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-semibold text-villa-ink">{{ $currentUser->name }}</p>
+                    <p class="truncate text-[13px] text-villa-muted">{{ $currentUser->email }}</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('logout') }}" class="mt-3">
+                @csrf
+                <button type="submit" class="villa-btn-secondary w-full">
+                    <x-icon name="logout" class="size-4 text-villa-muted" />
+                    <span>Keluar akun</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="flex min-h-screen flex-col lg:pl-64">
+        <header
+            class="sticky top-0 z-20 border-b border-villa-line bg-villa-card">
+            <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                <div class="flex min-w-0 items-center gap-3">
+                    <button type="button" data-dashboard-open aria-controls="dashboard-sidebar" aria-expanded="false"
+                        aria-label="Buka menu navigasi"
+                        class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-villa-line bg-villa-card text-villa-ink transition hover:bg-villa-tint lg:hidden">
+                        <x-icon name="menu" class="size-5" />
+                    </button>
+
+                    <div class="flex min-w-0 items-center gap-2 text-sm">
+                        <span class="hidden font-medium text-villa-muted sm:inline">{{ $panelSubtitle }}</span>
+                        <span aria-hidden="true" class="hidden text-villa-line sm:inline">/</span>
+                        <span class="truncate font-semibold text-villa-ink">{{ $pageTitle }}</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('home') }}" class="villa-btn-secondary hidden sm:inline-flex">
+                        <x-icon name="globe" class="size-4 text-villa-muted" />
+                        <span>Lihat situs</span>
                     </a>
 
-                    @if (auth()->user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}"
-                            class="rounded-md px-3 py-1.5 text-sm font-medium {{ request()->routeIs('admin.*') ? 'bg-villa-tint text-villa-accent' : 'text-villa-muted hover:text-villa-ink' }}">
-                            Admin Panel
-                        </a>
-                    @elseif (auth()->user()->isOwner())
-                        <a href="{{ route('owner.dashboard') }}"
-                            class="rounded-md px-3 py-1.5 text-sm font-medium {{ request()->routeIs('owner.*') ? 'bg-villa-tint text-villa-accent' : 'text-villa-muted hover:text-villa-ink' }}">
-                            Panel Pemilik
-                        </a>
-                    @endif
+                    <div class="hidden items-center gap-2.5 border-l border-villa-line pl-3 text-sm md:flex">
+                        <span class="font-medium text-villa-ink">{{ $currentUser->name }}</span>
+                        <span class="rounded-md bg-villa-tint px-2.5 py-1 text-[13px] font-medium text-villa-accent">
+                            {{ $currentUser->role->label() }}
+                        </span>
+                    </div>
                 </div>
             </div>
+        </header>
 
-            <div class="flex items-center gap-3">
-                <div class="hidden items-center gap-2 text-sm sm:flex">
-                    <span class="font-medium text-villa-ink">{{ auth()->user()->name }}</span>
-                    <span class="rounded-full bg-villa-tint px-2.5 py-0.5 text-xs font-medium text-villa-ink">
-                        {{ auth()->user()->role->label() }}
-                    </span>
-                </div>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit"
-                        class="cursor-pointer rounded-lg border border-villa-line px-3 py-1.5 text-sm font-medium text-villa-ink transition hover:bg-villa-tint">
-                        Keluar
-                    </button>
-                </form>
+        <main id="dashboard-main" tabindex="-1" class="flex-1 py-8 lg:py-10">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                {{ $slot }}
             </div>
-        </div>
-    </nav>
-
-    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        {{ $slot }}
-    </main>
+        </main>
+    </div>
 </body>
 
 </html>

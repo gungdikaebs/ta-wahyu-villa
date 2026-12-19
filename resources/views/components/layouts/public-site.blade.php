@@ -9,6 +9,8 @@
     <meta name="page-type" content="place">
     <meta name="site-kind" content="other">
     <meta name="page-kind" content="place">
+    <meta name="theme-color" content="#f8f2e9">
+    <x-favicon />
     <title>{{ $title }}</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])

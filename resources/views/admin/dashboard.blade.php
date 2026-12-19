@@ -1,40 +1,182 @@
 <x-layouts.dashboard title="Admin Dashboard">
-    <div class="flex flex-col gap-6">
-        <div class="rounded-2xl border border-villa-line bg-villa-tint p-6 shadow-xs">
-            <span class="inline-flex rounded-full bg-villa-accent px-2.5 py-0.5 text-xs font-semibold text-villa-accent-ink">
-                Admin Area
-            </span>
-            <h1 class="mt-3 text-2xl font-bold text-villa-ink">
-                Dashboard Administrator
-            </h1>
-            <p class="mt-1 text-sm text-villa-muted">
-                Halo {{ $user->name }}, halaman ini hanya dapat diakses oleh pengguna dengan role Admin.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div class="rounded-xl border border-villa-line bg-villa-card p-5 shadow-xs">
-                <p class="text-sm font-medium text-villa-muted">Total Pengguna Terdaftar</p>
-                <p class="mt-2 text-3xl font-bold text-villa-ink">{{ $totalUsers }}</p>
+    <div class="flex flex-col gap-8">
+        <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div class="max-w-2xl">
+                <p class="text-[13px] font-medium text-villa-muted">Panel admin · {{ $user->name }}</p>
+                <h1 class="mt-1.5 text-2xl font-bold tracking-tight text-villa-ink sm:text-[1.75rem]">
+                    Dashboard Administrator
+                </h1>
+                <p class="mt-2 text-base leading-relaxed text-villa-muted">
+                    Ringkasan unit villa, jadwal menginap, dan pelanggan terdaftar di Wahyu Villa Canggu.
+                </p>
             </div>
 
-            <div class="rounded-xl border border-villa-line bg-villa-card p-5 shadow-xs">
-                <p class="text-sm font-medium text-villa-muted">Role Aktif</p>
-                <p class="mt-2 text-lg font-semibold text-villa-accent">{{ $user->role->label() }}</p>
-            </div>
-
-            <div class="rounded-xl border border-villa-line bg-villa-card p-5 shadow-xs">
-                <a href="{{ route('admin.villa-units.index') }}" class="text-sm font-semibold text-villa-accent hover:underline">
-                    Kelola Unit Villa
+            <div class="flex flex-col gap-2.5 sm:flex-row sm:shrink-0">
+                <a href="{{ route('admin.villa-units.index') }}" class="villa-btn-secondary w-full sm:w-auto">
+                    <x-icon name="building" class="size-4 text-villa-muted" />
+                    <span>Kelola unit</span>
                 </a>
-                <p class="mt-2 text-sm text-villa-muted">Edit informasi, tarif, dan foto Unit 1 serta Unit 2.</p>
-            </div>
-            <div class="rounded-xl border border-villa-line bg-villa-card p-5 shadow-xs">
-                <a href="{{ route('admin.schedule') }}" class="text-sm font-semibold text-villa-accent hover:underline">
-                    Jadwal dan Reservasi Offline
+                <a href="{{ route('admin.schedule') }}#reservasi-offline" class="villa-btn-primary w-full sm:w-auto">
+                    <span>Tambah reservasi offline</span>
+                    <x-icon name="arrow-right" class="villa-arrow size-4" />
                 </a>
-                <p class="mt-2 text-sm text-villa-muted">Pantau jadwal unit dan catat pemesanan dari luar website.</p>
             </div>
+        </header>
+
+        <section aria-label="Ringkasan statistik" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6 xl:grid-cols-4">
+            <a href="{{ route('admin.villa-units.index') }}"
+                class="villa-card-link group flex flex-col justify-between rounded-2xl border border-villa-line bg-villa-card p-6">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[13px] font-medium text-villa-muted">Unit villa</span>
+                    <x-icon name="arrow-right" class="villa-arrow size-4 text-villa-muted group-hover:text-villa-accent" />
+                </div>
+                <p class="mt-4 text-3xl font-semibold tracking-tight tabular-nums text-villa-ink">{{ $totalUnits }}</p>
+                <p class="mt-2 text-[15px] text-villa-ink/80">Unit aktif untuk pemesanan</p>
+            </a>
+
+            <a href="{{ route('admin.schedule') }}"
+                class="villa-card-link group flex flex-col justify-between rounded-2xl border border-villa-line bg-villa-card p-6">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[13px] font-medium text-villa-muted">Reservasi mendatang</span>
+                    <x-icon name="arrow-right" class="villa-arrow size-4 text-villa-muted group-hover:text-villa-accent" />
+                </div>
+                <p class="mt-4 text-3xl font-semibold tracking-tight tabular-nums text-villa-ink">{{ $upcomingReservationsCount }}</p>
+                <p class="mt-2 text-[15px] text-villa-ink/80">Check-out setelah hari ini</p>
+            </a>
+
+            <a href="{{ route('admin.customers.index') }}"
+                class="villa-card-link group flex flex-col justify-between rounded-2xl border border-villa-line bg-villa-card p-6">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[13px] font-medium text-villa-muted">Pelanggan terdaftar</span>
+                    <x-icon name="arrow-right" class="villa-arrow size-4 text-villa-muted group-hover:text-villa-accent" />
+                </div>
+                <p class="mt-4 text-3xl font-semibold tracking-tight tabular-nums text-villa-ink">{{ $totalCustomers }}</p>
+                <p class="mt-2 text-[15px] text-villa-ink/80">Lihat daftar pelanggan</p>
+            </a>
+
+            <div class="flex flex-col justify-between rounded-2xl border border-villa-line bg-villa-card p-6">
+                <span class="text-[13px] font-medium text-villa-muted">Hak akses aktif</span>
+                <p class="mt-4 text-2xl font-semibold tracking-tight text-villa-accent">{{ $user->role->label() }}</p>
+                <p class="mt-2 truncate text-[15px] text-villa-ink/80">{{ $user->email }}</p>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <section aria-labelledby="admin-units-heading"
+                class="overflow-hidden rounded-2xl border border-villa-line bg-villa-card xl:col-span-2">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-villa-line px-6 py-5">
+                    <div>
+                        <h2 id="admin-units-heading" class="text-lg font-semibold tracking-tight text-villa-ink">
+                            Daftar unit villa
+                        </h2>
+                        <p class="mt-0.5 text-sm text-villa-muted">Kapasitas tamu dan tarif per malam per unit.</p>
+                    </div>
+                    <a href="{{ route('admin.villa-units.index') }}" class="villa-link min-h-11 text-sm font-semibold text-villa-accent">
+                        <span>Kelola semua unit</span>
+                        <x-icon name="arrow-right" class="villa-arrow size-4" />
+                    </a>
+                </div>
+
+                @if ($units->isEmpty())
+                    <div class="px-6 py-10 text-center text-base text-villa-muted">
+                        Data unit villa belum tersedia.
+                    </div>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr class="border-b border-villa-line bg-villa-cream/60 text-[13px] font-medium text-villa-muted">
+                                    <th scope="col" class="px-6 py-3.5">Nama unit</th>
+                                    <th scope="col" class="px-6 py-3.5">Kapasitas</th>
+                                    <th scope="col" class="px-6 py-3.5">Tarif per malam</th>
+                                    <th scope="col" class="px-6 py-3.5 text-right">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-villa-line text-[15px]">
+                                @foreach ($units as $unit)
+                                    <tr class="transition-colors hover:bg-villa-cream/50">
+                                        <td class="px-6 py-4 font-semibold text-villa-ink">
+                                            {{ $unit->name }}
+                                        </td>
+                                        <td class="px-6 py-4 tabular-nums text-villa-ink/80">
+                                            @if ($unit->capacity !== null)
+                                                {{ $unit->capacity }} tamu
+                                            @else
+                                                <span class="rounded-md bg-villa-tint px-2.5 py-1 text-[13px] font-medium text-villa-muted">
+                                                    Belum diatur
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 font-medium tabular-nums text-villa-ink">
+                                            @if ($unit->nightly_rate !== null)
+                                                Rp {{ number_format($unit->nightly_rate, 0, ',', '.') }}
+                                            @else
+                                                <span class="rounded-md bg-villa-tint px-2.5 py-1 text-[13px] font-medium text-villa-muted">
+                                                    Belum diatur
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <a href="{{ route('admin.villa-units.edit', $unit) }}"
+                                                class="villa-link min-h-11 text-sm font-semibold text-villa-accent">
+                                                Edit unit
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+
+            <section aria-labelledby="admin-reservations-heading"
+                class="flex flex-col rounded-2xl border border-villa-line bg-villa-card">
+                <div class="flex items-center justify-between gap-3 border-b border-villa-line px-6 py-5">
+                    <div>
+                        <h2 id="admin-reservations-heading" class="text-lg font-semibold tracking-tight text-villa-ink">
+                            Jadwal mendatang
+                        </h2>
+                        <p class="mt-0.5 text-sm text-villa-muted">Reservasi aktif dan berikutnya.</p>
+                    </div>
+                    <a href="{{ route('admin.schedule') }}" class="villa-link min-h-11 text-sm font-semibold text-villa-accent">
+                        <span>Buka kalender</span>
+                        <x-icon name="arrow-right" class="villa-arrow size-4" />
+                    </a>
+                </div>
+
+                @if ($recentReservations->isEmpty())
+                    <div class="flex flex-1 flex-col items-start justify-center gap-4 px-6 py-8">
+                        <p class="text-[15px] leading-relaxed text-villa-muted">
+                            Belum ada reservasi aktif atau mendatang yang tercatat.
+                        </p>
+                        <a href="{{ route('admin.schedule') }}#reservasi-offline" class="villa-btn-secondary w-full sm:w-auto">
+                            Catat reservasi offline
+                        </a>
+                    </div>
+                @else
+                    <ul class="divide-y divide-villa-line">
+                        @foreach ($recentReservations as $reservation)
+                            <li class="flex flex-col gap-1.5 px-6 py-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="truncate text-[15px] font-semibold text-villa-ink">
+                                        {{ $reservation->guest_name }}
+                                    </span>
+                                    <span class="shrink-0 rounded-md bg-villa-tint px-2.5 py-0.5 text-[13px] font-medium text-villa-muted">
+                                        {{ ucfirst($reservation->source) }}
+                                    </span>
+                                </div>
+                                <p class="text-sm text-villa-muted">
+                                    {{ $reservation->units->pluck('name')->join(', ') ?: 'Unit belum terhubung' }}
+                                </p>
+                                <p class="text-sm font-medium tabular-nums text-villa-ink/85">
+                                    {{ $reservation->check_in->format('d/m/Y') }} – {{ $reservation->check_out->format('d/m/Y') }}
+                                </p>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
         </div>
     </div>
 </x-layouts.dashboard>

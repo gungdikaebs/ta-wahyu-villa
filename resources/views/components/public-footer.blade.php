@@ -11,7 +11,7 @@
         <nav aria-label="Navigasi footer" class="flex flex-col items-start gap-1 text-villa-line">
             <h2 class="mb-1 font-semibold text-villa-cream">Navigasi</h2>
             <a href="{{ route('home') }}" class="hover:underline">Beranda</a>
-            <a href="{{ route('villas.index') }}" class="hover:underline">Kamar</a>
+            <a href="{{ route('villas.index') }}" class="hover:underline">Unit</a>
             <a href="{{ route('home') }}#destinasi" class="hover:underline">Destinasi Wisata</a>
             <a href="{{ route('availability.index') }}" class="hover:underline">Kalender</a>
         </nav>

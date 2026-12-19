@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OfflineReservationController;
 use App\Http\Controllers\Admin\VillaUnitController;
@@ -32,6 +33,10 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function (): void {
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+        Route::get('/pelanggan', [CustomerController::class, 'index'])->name('customers.index');
+        Route::get('/pelanggan/{customer}', [CustomerController::class, 'show'])
+            ->whereNumber('customer')
+            ->name('customers.show');
         Route::get('/jadwal', AvailabilityController::class)->name('schedule');
         Route::post('/reservasi-offline', OfflineReservationController::class)->name('offline-reservations.store');
         Route::resource('villa-units', VillaUnitController::class)
