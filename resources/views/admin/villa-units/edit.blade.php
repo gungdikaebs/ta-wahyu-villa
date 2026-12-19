@@ -6,7 +6,7 @@
     <div class="flex max-w-3xl flex-col gap-6">
         <header>
             <a href="{{ route('admin.villa-units.index') }}" class="villa-link min-h-11 text-sm font-semibold text-villa-accent">
-                ← Kembali ke daftar unit
+                ← Kembali ke daftar kamar
             </a>
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-villa-ink sm:text-[1.75rem]">Edit {{ $unit->name }}</h1>
             <p class="mt-1.5 text-base text-villa-muted">
@@ -20,7 +20,7 @@
             @method('PATCH')
 
             <div>
-                <label for="name" class="block text-sm font-semibold text-villa-ink">Nama unit</label>
+                <label for="name" class="block text-sm font-semibold text-villa-ink">Nama kamar</label>
                 <input id="name" name="name" value="{{ old('name', $unit->name) }}" maxlength="255" required class="{{ $inputClass }}">
                 <x-input-error :messages="$errors->get('name')" />
             </div>
@@ -54,7 +54,7 @@
             </div>
 
             <div>
-                <label for="photo" class="block text-sm font-semibold text-villa-ink">Foto unit</label>
+                <label for="photo" class="block text-sm font-semibold text-villa-ink">Foto kamar</label>
                 @if ($photoUrl = $unit->photoUrl())
                     <img src="{{ $photoUrl }}" alt="Foto {{ $unit->name }} saat ini"
                         class="mt-2 aspect-video w-full max-w-xs rounded-lg border border-villa-line object-cover">

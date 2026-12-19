@@ -27,10 +27,10 @@ class StoreOfflineReservationRequest extends StayDatesRequest
             'guest_name.required' => 'Masukkan nama tamu.',
             'guest_name.string' => 'Nama tamu harus berupa teks.',
             'guest_name.max' => 'Nama tamu maksimal 120 karakter.',
-            'unit_ids.required' => 'Pilih minimal satu unit.',
-            'unit_ids.max' => 'Pilih maksimal dua unit.',
-            'unit_ids.*.distinct' => 'Setiap unit hanya boleh dipilih sekali.',
-            'unit_ids.*.exists' => 'Unit yang dipilih tidak ditemukan.',
+            'unit_ids.required' => 'Pilih minimal satu kamar.',
+            'unit_ids.max' => 'Pilih maksimal dua kamar.',
+            'unit_ids.*.distinct' => 'Setiap kamar hanya boleh dipilih sekali.',
+            'unit_ids.*.exists' => 'Kamar yang dipilih tidak ditemukan.',
         ];
     }
 }

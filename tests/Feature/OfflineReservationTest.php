@@ -49,7 +49,7 @@ test('a collision on one unit rejects the whole submission while adjacent stays 
         ->from(route('admin.schedule'))
         ->post($url, $payload + ['check_in' => '2030-03-11', 'check_out' => '2030-03-13'])
         ->assertRedirect(route('admin.schedule'))
-        ->assertSessionHasErrors(['unit_ids' => 'Setidaknya satu unit yang dipilih sudah terisi pada tanggal tersebut.']);
+        ->assertSessionHasErrors(['unit_ids' => 'Setidaknya satu kamar yang dipilih sudah terisi pada tanggal tersebut.']);
     $this->assertDatabaseCount('reservations', 1);
     $this->assertDatabaseCount('reservation_villa_unit', 1);
 
@@ -86,9 +86,9 @@ test('invalid or repeated units are rejected in the offline form', function () {
 
     $this->postJson(route('admin.offline-reservations.store'), $payload + ['unit_ids' => [$unit->id, (string) $unit->id]])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['unit_ids.1' => 'Setiap unit hanya boleh dipilih sekali.']);
+        ->assertJsonValidationErrors(['unit_ids.1' => 'Setiap kamar hanya boleh dipilih sekali.']);
     $this->postJson(route('admin.offline-reservations.store'), $payload + ['unit_ids' => [$unit->id + 1]])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['unit_ids.0' => 'Unit yang dipilih tidak ditemukan.']);
+        ->assertJsonValidationErrors(['unit_ids.0' => 'Kamar yang dipilih tidak ditemukan.']);
     $this->assertDatabaseCount('reservations', 0);
 });

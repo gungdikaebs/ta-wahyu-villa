@@ -23,23 +23,47 @@
     margin-inline: auto;
 }
 
+.villa-eyebrow {
+    @apply mb-3 flex items-center gap-3 text-xs font-semibold tracking-[0.15em] text-villa-accent uppercase;
+}
+
+.villa-eyebrow::before {
+    content: '';
+    @apply h-px w-8 bg-villa-accent;
+}
+
 .villa-section-title {
-    /* display: flex; */
-    /* align-items: center; */
-    /* gap: 0.75rem; */
     font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(1.35rem, 2vw, 1.8rem);
-    line-height: 1.2;
-    font-weight: 700;
+    font-size: clamp(2rem, 3.1vw, 2.875rem);
+    line-height: 1.12;
+    letter-spacing: -0.04em;
     color: var(--color-villa-dark);
 }
 
-.villa-section-title::before {
-    content: '';
-    width: 1.75rem;
-    height: 1px;
-    flex-shrink: 0;
-    background: var(--color-villa-accent);
+.villa-home-link {
+    @apply inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-villa-accent underline-offset-4 hover:underline;
+}
+
+.villa-room-choice {
+    @apply row-start-1 flex min-h-11 min-w-0 cursor-pointer items-center justify-center rounded-lg border border-villa-line px-2 text-center text-sm font-semibold wrap-anywhere text-villa-accent transition-colors hover:bg-villa-tint;
+}
+
+input:checked + .villa-room-choice {
+    @apply border-villa-accent bg-villa-accent text-white;
+}
+
+input:focus-visible + .villa-room-choice {
+    outline: 2px solid var(--color-villa-accent);
+    outline-offset: 3px;
+}
+
+.villa-room-calendar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+input:not(:checked) + .villa-room-choice + .villa-room-calendar {
+    display: none;
 }
 
 .villa-serif {
@@ -53,6 +77,27 @@ html:has(.villa-site) {
 .villa-site :focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 5px;
+}
+
+.villa-site :is(header, #cek-tanggal, article, [aria-labelledby="booking-title"]) :focus-visible,
+.villa-site .villa-skip-link:focus-visible {
+    outline-color: var(--color-villa-accent);
+    outline-offset: 3px;
+}
+
+#cek-tanggal input[type="date"]:invalid:not(:focus, :out-of-range) {
+    color: transparent;
+}
+
+#cek-tanggal input[type="date"]:invalid:not(:focus, :out-of-range) + .villa-date-placeholder {
+    display: flex;
+}
+
+#cek-tanggal input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    margin: 0;
+    padding: 0.5rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2368584a' stroke-width='1.8'/%3E%3C/svg%3E") center right 0.25rem / 1rem no-repeat;
 }
 
 .villa-auth :focus-visible,

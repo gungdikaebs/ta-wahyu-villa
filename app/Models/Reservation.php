@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\ReservationStatus;
+use Carbon\CarbonImmutable;
 use Database\Factories\ReservationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -11,11 +13,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['created_by', 'source', 'guest_name', 'check_in', 'check_out'])]
+#[Fillable(['created_by', 'source', 'guest_name', 'check_in', 'check_out', 'status', 'guests'])]
 class Reservation extends Model
 {
     /** @use HasFactory<ReservationFactory> */
     use HasFactory;
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'status' => ReservationStatus::Confirmed->value,
+    ];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -23,6 +30,8 @@ class Reservation extends Model
         return [
             'check_in' => 'immutable_date',
             'check_out' => 'immutable_date',
+            'status' => ReservationStatus::class,
+            'guests' => 'integer',
         ];
     }
 
@@ -36,10 +45,34 @@ class Reservation extends Model
         return Attribute::set(fn ($value): string => $this->asDateTime($value)->toDateString());
     }
 
+    public function belongsToCustomer(User $customer): bool
+    {
+        return $this->source === 'online' && (int) $this->created_by === $customer->getKey();
+    }
+
+    public function customerCancellationDeadline(): CarbonImmutable
+    {
+        return $this->check_in->subDays(3);
+    }
+
+    public function canBeCancelledByCustomer(): bool
+    {
+        return $this->source === 'online'
+            && in_array($this->status, [ReservationStatus::Pending, ReservationStatus::Confirmed], true)
+            && today(config('app.villa_timezone'))->toDateString() <= $this->customerCancellationDeadline()->toDateString();
+    }
+
     /** @return BelongsToMany<VillaUnit, $this> */
     public function units(): BelongsToMany
     {
         return $this->belongsToMany(VillaUnit::class);
+    }
+
+    /** @param Builder<Reservation> $query */
+    #[Scope]
+    protected function blocksInventory(Builder $query): void
+    {
+        $query->where('status', ReservationStatus::Confirmed->value);
     }
 
     /** @param Builder<Reservation> $query */

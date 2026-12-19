@@ -2,6 +2,13 @@
 
 <svg aria-hidden="true" {{ $attributes->class(['size-5 shrink-0']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     @switch($name)
+        @case('pin')
+            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.5" />
+            @break
+        @case('bed')
+            <path d="M3 18v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5M3 16h18M5 11V6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v5M8 11V9h3v2m2 0V9h3v2" />
+            @break
         @case('calendar')
             <rect x="3" y="5" width="18" height="16" rx="2" />
             <path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 5-5" />

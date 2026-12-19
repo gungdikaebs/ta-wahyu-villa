@@ -1,12 +1,12 @@
-<x-layouts.dashboard title="Kelola Unit Villa">
+<x-layouts.dashboard title="Kelola Kamar">
     <div class="flex flex-col gap-6">
         <header>
             <a href="{{ route('admin.dashboard') }}" class="villa-link min-h-11 text-sm font-semibold text-villa-accent">
                 ← Dashboard Admin
             </a>
-            <h1 class="mt-2 text-2xl font-bold tracking-tight text-villa-ink sm:text-[1.75rem]">Kelola Unit Villa</h1>
+            <h1 class="mt-2 text-2xl font-bold tracking-tight text-villa-ink sm:text-[1.75rem]">Kelola Kamar</h1>
             <p class="mt-1.5 text-base text-villa-muted">
-                Perbarui informasi, kapasitas, tarif per malam, dan foto setiap unit villa.
+                Perbarui informasi, kapasitas, tarif per malam, dan foto setiap kamar.
             </p>
         </header>
 
@@ -34,7 +34,7 @@
                     </a>
                 </li>
             @empty
-                <li class="px-6 py-8 text-base text-villa-muted">Data unit belum tersedia.</li>
+                <li class="px-6 py-8 text-base text-villa-muted">Data kamar belum tersedia.</li>
             @endforelse
         </ul>
     </div>

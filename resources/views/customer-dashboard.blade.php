@@ -17,26 +17,54 @@
             </a>
         </header>
 
+        @if ($user->isUser())
+            <section aria-labelledby="my-reservations-heading" class="overflow-hidden rounded-2xl border border-villa-line bg-villa-card">
+                <div class="flex flex-col gap-4 border-b border-villa-line p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                    <div>
+                        <h2 id="my-reservations-heading" class="text-lg font-semibold text-villa-ink">Reservasi saya</h2>
+                        <p class="mt-1 text-sm text-villa-muted">{{ $pendingReservationsCount }} pengajuan menunggu konfirmasi admin.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="{{ route('reservations.index') }}" class="villa-btn-secondary">Riwayat reservasi</a>
+                        <a href="{{ route('reservations.create') }}" class="villa-btn-primary">Ajukan reservasi</a>
+                    </div>
+                </div>
+                <ul class="divide-y divide-villa-line">
+                    @forelse ($recentReservations as $reservation)
+                        <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+                            <div>
+                                <a href="{{ route('reservations.show', $reservation) }}" class="font-semibold text-villa-accent hover:underline">Reservasi #{{ $reservation->id }}</a>
+                                <p class="mt-1 text-sm text-villa-muted">{{ $reservation->units->pluck('name')->join(', ') }} · {{ $reservation->check_in->format('d/m/Y') }} – {{ $reservation->check_out->format('d/m/Y') }}</p>
+                            </div>
+                            <x-reservation-status :status="$reservation->status" />
+                        </li>
+                    @empty
+                        <li class="px-5 py-6 text-sm text-villa-muted sm:px-6">Anda belum memiliki reservasi online.</li>
+                    @endforelse
+                </ul>
+            </section>
+        @endif
+
         <section aria-label="Informasi akun" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             <div class="rounded-2xl border border-villa-line bg-villa-card p-6">
                 <span class="text-[13px] font-medium text-villa-muted">Status akun</span>
                 <p class="mt-3 text-xl font-semibold text-emerald-700">Aktif</p>
-                <p class="mt-2 text-[15px] text-villa-ink/80">Akun terverifikasi untuk akses portal tamu.</p>
+                <p class="mt-2 text-[15px] text-villa-ink/80">Akun dapat digunakan untuk masuk ke portal tamu.</p>
             </div>
 
             <div class="rounded-2xl border border-villa-line bg-villa-card p-6">
                 <span class="text-[13px] font-medium text-villa-muted">Peran akun</span>
                 <p class="mt-3 text-xl font-semibold text-villa-ink">{{ $user->role->label() }}</p>
-                <p class="mt-2 text-[15px] text-villa-ink/80">Akses melihat katalog unit dan ketersediaan.</p>
+                <p class="mt-2 text-[15px] text-villa-ink/80">Akses melihat katalog kamar dan ketersediaan.</p>
             </div>
 
             <a href="{{ route('villas.index') }}"
                 class="villa-card-link group flex flex-col justify-between rounded-2xl border border-villa-line bg-villa-card p-6">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-[13px] font-medium text-villa-muted">Katalog unit</span>
+                    <span class="text-[13px] font-medium text-villa-muted">Katalog kamar</span>
                     <x-icon name="arrow-right" class="villa-arrow size-4 text-villa-muted group-hover:text-villa-accent" />
                 </div>
-                <p class="mt-3 text-xl font-semibold text-villa-ink">Unit 1 &amp; Unit 2</p>
+                <p class="mt-3 text-xl font-semibold text-villa-ink">Kamar 1 &amp; Kamar 2</p>
                 <p class="mt-2 text-[15px] text-villa-ink/80">Lihat fasilitas, kapasitas, dan tarif malam.</p>
             </a>
         </section>

@@ -1,4 +1,4 @@
-@props(['unit', 'days', 'monthLabel'])
+@props(['unit', 'days', 'monthLabel', 'compact' => false])
 
 @php
     $statuses = [
@@ -9,9 +9,9 @@
     $weekdays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 @endphp
 
-<div class="min-w-0 rounded-2xl border border-villa-line bg-villa-card p-2.5 sm:p-4">
+<div @class(['min-w-0', 'rounded-2xl border border-villa-line bg-villa-card p-2.5 sm:p-4' => ! $compact])>
     <table class="w-full table-fixed border-separate border-spacing-1 text-center text-sm">
-        <caption class="px-1 pb-2 text-left text-base font-bold">
+        <caption @class(['sr-only' => $compact, 'px-1 pb-2 text-left text-base font-bold' => ! $compact])>
             {{ $unit->name }} <span class="sr-only">{{ $monthLabel }}</span>
         </caption>
         <thead class="text-xs text-villa-muted">
@@ -33,7 +33,7 @@
                         @else
                             @php([$symbol, $label, $colors] = $statuses[$day['status']])
                             <td data-date="{{ $day['date'] }}" data-status="{{ $day['status'] }}"
-                                class="{{ $colors }} h-11 rounded-md">
+                                @class([$colors, 'rounded-md', 'h-9' => $compact, 'h-11' => ! $compact])>
                                 <time datetime="{{ $day['date'] }}" class="block text-xs font-semibold">{{ $day['day'] }}</time>
                                 <span aria-hidden="true" class="block text-xs leading-none font-semibold">{{ $symbol }}</span>
                                 <span class="sr-only">{{ $label }}</span>

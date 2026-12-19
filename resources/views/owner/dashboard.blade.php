@@ -7,7 +7,7 @@
                     Dashboard Pemilik
                 </h1>
                 <p class="mt-2 text-base leading-relaxed text-villa-muted">
-                    Pantau status ketersediaan dan jadwal menginap Unit 1 dan Unit 2 di Wahyu Villa Canggu.
+                    Pantau status ketersediaan dan jadwal menginap Kamar 1 dan Kamar 2 di Wahyu Villa Canggu.
                 </p>
             </div>
 
@@ -24,7 +24,7 @@
                     {{ auth()->user()->role->label() }}
                 </p>
                 <p class="mt-2 text-[15px] leading-relaxed text-villa-ink/80">
-                    Pemantauan jadwal operasional per unit tanpa menampilkan data pribadi tamu.
+                    Pemantauan jadwal operasional per kamar tanpa menampilkan data pribadi tamu.
                 </p>
             </div>
 
@@ -35,7 +35,7 @@
                     <x-icon name="arrow-right" class="villa-arrow size-4 text-villa-muted group-hover:text-villa-accent" />
                 </div>
                 <p class="mt-3 text-xl font-semibold tracking-tight text-villa-ink">
-                    Jadwal Unit 1 &amp; Unit 2
+                    Jadwal Kamar 1 &amp; Kamar 2
                 </p>
                 <p class="mt-2 text-[15px] leading-relaxed text-villa-ink/80">
                     Periksa tanggal tersedia dan tanggal terisi setiap bulan.

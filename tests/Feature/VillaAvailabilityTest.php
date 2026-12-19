@@ -155,3 +155,26 @@ test('guest counts outside the supported range are rejected', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['guests']);
 });
+
+test('the homepage shows each room calendar without revealing who booked the room', function () {
+    $this->travelTo(Carbon::parse('2030-03-05 12:00', 'Asia/Makassar'));
+    $first = VillaUnit::factory()->create(['number' => 1, 'name' => 'Kamar Taman']);
+    $second = VillaUnit::factory()->create(['number' => 2, 'name' => 'Kamar Teras']);
+    Reservation::factory()->hasAttached($second, [], 'units')->create([
+        'guest_name' => 'Tamu Teras',
+        'check_in' => '2030-03-10',
+        'check_out' => '2030-03-12',
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeInOrder([
+            'Jadwal kamar',
+            $first->name,
+            'data-date="2030-03-10" data-status="available"',
+            $second->name,
+            'data-date="2030-03-10" data-status="occupied"',
+            'data-date="2030-03-12" data-status="available"',
+        ], false)
+        ->assertDontSee('Tamu Teras');
+});

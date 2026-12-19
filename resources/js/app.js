@@ -59,3 +59,34 @@ window.addEventListener('keydown', (event) => {
         dashboardOpenButton?.focus();
     }
 });
+
+const bookingDates = document.querySelector('[data-booking-dates]');
+const bookingRequest = document.querySelector('[data-booking-request]');
+const bookingSubmit = document.querySelector('[data-booking-submit]');
+const bookingRefreshNotice = document.querySelector('[data-booking-refresh-notice]');
+
+if (bookingDates && bookingRequest && bookingSubmit && bookingRefreshNotice) {
+    const initiallyDisabled = bookingSubmit.disabled;
+    const fields = ['check_in', 'check_out', 'guests'];
+    const checkedValues = new FormData(bookingRequest);
+
+    function checkBookingDates() {
+        const enteredValues = new FormData(bookingDates);
+        const changed = fields.some((field) => (enteredValues.get(field) ?? '') !== (checkedValues.get(field) ?? ''));
+
+        bookingSubmit.disabled = initiallyDisabled || changed;
+        bookingRefreshNotice.classList.toggle('hidden', !changed);
+        return changed;
+    }
+
+    bookingDates.addEventListener('input', checkBookingDates);
+    bookingDates.addEventListener('change', checkBookingDates);
+    bookingRequest.addEventListener('submit', (event) => {
+        if (checkBookingDates()) {
+            event.preventDefault();
+            bookingDates.elements.namedItem('check_in')?.focus();
+        }
+    });
+    window.addEventListener('pageshow', checkBookingDates);
+    checkBookingDates();
+}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ReservationStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Reservation;
@@ -23,18 +24,24 @@ class DashboardController extends Controller
             'user' => $request->user(),
             'totalCustomers' => User::query()->where('role', UserRole::User->value)->count(),
             'totalUnits' => VillaUnit::query()->count(),
+            'pendingReservationsCount' => Reservation::query()
+                ->where('source', 'online')
+                ->where('status', ReservationStatus::Pending->value)
+                ->count(),
             'upcomingReservationsCount' => Reservation::query()
+                ->blocksInventory()
                 ->where('check_out', '>', $today)
                 ->count(),
             'units' => VillaUnit::query()
                 ->orderBy('number')
                 ->get(['id', 'number', 'name', 'capacity', 'nightly_rate']),
             'recentReservations' => Reservation::query()
+                ->blocksInventory()
                 ->with('units:id,name')
                 ->where('check_out', '>=', $today)
                 ->orderBy('check_in')
                 ->limit(5)
-                ->get(['id', 'guest_name', 'source', 'check_in', 'check_out']),
+                ->get(['id', 'guest_name', 'source', 'check_in', 'check_out', 'status']),
         ]);
     }
 }

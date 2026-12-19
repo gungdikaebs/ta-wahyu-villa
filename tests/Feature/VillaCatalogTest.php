@@ -38,7 +38,7 @@ test('visitors can see both villa units and their published information', functi
 
     $this->get(route('villas.index'))
         ->assertOk()
-        ->assertSeeInOrder(['Unit 1', 'Unit 2'])
+        ->assertSeeInOrder(['Kamar 1', 'Kamar 2'])
         ->assertSee('Villa dengan halaman pribadi.')
         ->assertSee('Kolam renang')
         ->assertSee('4 tamu')

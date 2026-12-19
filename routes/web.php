@@ -3,10 +3,12 @@
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OfflineReservationController;
+use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\VillaUnitController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\CustomerReservationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\VillaCatalogController;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +30,18 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 });
 
+Route::middleware(['auth', 'role:user'])->group(function (): void {
+    Route::get('/reservasi-saya', [CustomerReservationController::class, 'index'])->name('reservations.index');
+    Route::get('/reservasi-saya/buat', [CustomerReservationController::class, 'create'])->name('reservations.create');
+    Route::post('/reservasi-saya', [CustomerReservationController::class, 'store'])->name('reservations.store');
+    Route::get('/reservasi-saya/{reservation}', [CustomerReservationController::class, 'show'])
+        ->whereNumber('reservation')
+        ->name('reservations.show');
+    Route::post('/reservasi-saya/{reservation}/batalkan', [CustomerReservationController::class, 'cancel'])
+        ->whereNumber('reservation')
+        ->name('reservations.cancel');
+});
+
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
@@ -37,6 +51,13 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/pelanggan/{customer}', [CustomerController::class, 'show'])
             ->whereNumber('customer')
             ->name('customers.show');
+        Route::get('/reservasi', [ReservationController::class, 'index'])->name('reservations.index');
+        Route::get('/reservasi/{reservation}', [ReservationController::class, 'show'])
+            ->whereNumber('reservation')
+            ->name('reservations.show');
+        Route::post('/reservasi/{reservation}/status', [ReservationController::class, 'updateStatus'])
+            ->whereNumber('reservation')
+            ->name('reservations.status');
         Route::get('/jadwal', AvailabilityController::class)->name('schedule');
         Route::post('/reservasi-offline', OfflineReservationController::class)->name('offline-reservations.store');
         Route::resource('villa-units', VillaUnitController::class)

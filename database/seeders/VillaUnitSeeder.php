@@ -12,7 +12,7 @@ class VillaUnitSeeder extends Seeder
         foreach ([1, 2] as $number) {
             VillaUnit::query()->firstOrCreate(
                 ['number' => $number],
-                ['name' => "Unit {$number}"],
+                ['name' => "Kamar {$number}"],
             );
         }
     }

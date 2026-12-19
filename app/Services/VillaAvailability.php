@@ -7,9 +7,68 @@ use App\Models\VillaUnit;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class VillaAvailability
 {
+    /**
+     * @param  list<int>  $roomIds
+     * @return Collection<int, VillaUnit>
+     */
+    public function lockRooms(array $roomIds): Collection
+    {
+        sort($roomIds, SORT_NUMERIC);
+        $rooms = new Collection;
+
+        // Every path that changes occupied nights locks the same room rows first.
+        foreach ($roomIds as $roomId) {
+            $room = VillaUnit::query()->lockForUpdate()->find($roomId);
+
+            if ($room === null) {
+                throw ValidationException::withMessages(['unit_ids' => 'Kamar yang dipilih tidak ditemukan.']);
+            }
+
+            $rooms->push($room);
+        }
+
+        return $rooms;
+    }
+
+    /** @param list<int> $roomIds */
+    public function ensureAvailable(array $roomIds, string $checkIn, string $checkOut): void
+    {
+        // Join the pivot in the locking read so MySQL sees the latest committed bookings.
+        $conflict = Reservation::query()
+            ->blocksInventory()
+            ->overlapping($checkIn, $checkOut)
+            ->join('reservation_villa_unit', 'reservations.id', '=', 'reservation_villa_unit.reservation_id')
+            ->whereIn('reservation_villa_unit.villa_unit_id', $roomIds)
+            ->lockForUpdate()
+            ->first(['reservations.id']);
+
+        if ($conflict !== null) {
+            throw ValidationException::withMessages([
+                'unit_ids' => 'Setidaknya satu kamar yang dipilih sudah terisi pada tanggal tersebut.',
+            ]);
+        }
+    }
+
+    /** @param Collection<int, VillaUnit> $rooms */
+    public function ensureCapacity(Collection $rooms, ?int $guests): void
+    {
+        if ($guests === null) {
+            return;
+        }
+
+        if ($rooms->contains(fn (VillaUnit $room): bool => $room->capacity === null)) {
+            throw ValidationException::withMessages(['guests' => 'Kapasitas salah satu kamar belum diatur.']);
+        }
+
+        if ($rooms->sum('capacity') < $guests) {
+            throw ValidationException::withMessages(['guests' => 'Kapasitas kamar yang dipilih tidak mencukupi jumlah tamu.']);
+        }
+    }
+
     /** @return Collection<int, Reservation> */
     public function reservations(
         string $monthStart,
@@ -25,6 +84,7 @@ class VillaAvailability
         }
 
         return Reservation::query()
+            ->blocksInventory()
             ->where(function (Builder $query) use ($monthStart, $monthEnd, $checkIn, $checkOut): void {
                 $query->overlapping($monthStart, $monthEnd);
 

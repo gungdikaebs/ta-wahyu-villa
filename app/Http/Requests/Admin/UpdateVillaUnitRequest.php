@@ -28,7 +28,7 @@ class UpdateVillaUnitRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'nama unit',
+            'name' => 'nama kamar',
             'description' => 'deskripsi',
             'facilities' => 'fasilitas',
             'capacity' => 'kapasitas',

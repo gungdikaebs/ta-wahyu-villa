@@ -1,5 +1,5 @@
 @php
-    $title = $staff ? 'Jadwal Villa' : 'Ketersediaan Unit';
+    $title = $staff ? 'Jadwal Villa' : 'Ketersediaan Kamar';
     $routeName = request()->route()->getName();
     $dates = array_filter(['check_in' => $checkIn, 'check_out' => $checkOut, 'guests' => $guests]);
     $inputClass = 'block min-h-11 w-full min-w-0 rounded-lg border border-villa-muted/60 bg-villa-card px-3 py-2 text-sm text-villa-ink';
@@ -17,9 +17,9 @@
             <h1 class="{{ $staff ? 'text-3xl' : 'villa-serif text-4xl sm:text-5xl' }} font-bold tracking-tight">{{ $title }}</h1>
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-villa-muted">
                 @if ($admin)
-                    Lihat jadwal setiap unit dan catat reservasi dari luar website.
+                    Lihat jadwal setiap kamar dan catat reservasi dari luar website.
                 @elseif ($staff)
-                    Pantau malam yang tersedia dan yang sudah terisi di setiap unit.
+                    Pantau malam yang tersedia dan yang sudah terisi di setiap kamar.
                 @else
                     Periksa tanggal menginap di Wahyu Villa Canggu. Semua tanggal mengikuti waktu Bali.
                 @endif
@@ -35,25 +35,28 @@
 
         @if (! $staff)
             <form method="GET" action="{{ route('availability.index') }}"
-                class="grid items-start gap-4 rounded-2xl border border-villa-line bg-villa-card p-4 sm:grid-cols-[1fr_1fr_auto] sm:p-5">
+                class="grid items-start gap-4 rounded-2xl border border-villa-line bg-villa-card p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] sm:p-5">
                 <div>
                     <label for="check-in" class="mb-1.5 block text-sm font-semibold">Check-in</label>
                     <input id="check-in" name="check_in" type="date" min="{{ $today }}" required
-                        value="{{ old('check_in', $checkIn) }}" class="{{ $inputClass }}"
+                        value="{{ is_string(old('check_in')) ? old('check_in') : $checkIn }}" class="{{ $inputClass }}"
                         @error('check_in') aria-invalid="true" aria-describedby="check-in-error" @enderror>
                     @error('check_in') <p id="check-in-error" class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label for="check-out" class="mb-1.5 block text-sm font-semibold">Check-out</label>
                     <input id="check-out" name="check_out" type="date" min="{{ $today }}" required
-                        value="{{ old('check_out', $checkOut) }}" class="{{ $inputClass }}"
+                        value="{{ is_string(old('check_out')) ? old('check_out') : $checkOut }}" class="{{ $inputClass }}"
                         @error('check_out') aria-invalid="true" aria-describedby="check-out-error" @enderror>
                     @error('check_out') <p id="check-out-error" class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                 </div>
-                @if ($guests !== null)
-                    <input type="hidden" name="guests" value="{{ $guests }}">
-                @endif
-                <button type="submit" class="{{ $buttonClass }} sm:mt-[1.625rem]">Cek ketersediaan</button>
+                <div>
+                    <label for="availability-guests" class="mb-1.5 block text-sm font-semibold">Jumlah tamu (opsional)</label>
+                    <input id="availability-guests" name="guests" type="number" min="1" max="20"
+                        value="{{ is_scalar(old('guests')) ? old('guests') : $guests }}" class="{{ $inputClass }}" @error('guests') aria-invalid="true" @enderror>
+                    @error('guests') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                </div>
+                <button type="submit" class="{{ $buttonClass }} lg:mt-[1.625rem]">Cek ketersediaan</button>
             </form>
 
             @if ($checkIn !== null && $units->isNotEmpty())
@@ -76,6 +79,18 @@
                             </li>
                         @endforeach
                     </ul>
+                    @php
+                        $bookableRooms = $units->filter(fn ($unit) => !isset($unavailable[$unit->id]) && ($guests === null || $unit->capacity !== null));
+                        $canBook = $bookableRooms->isNotEmpty() && ($guests === null || $bookableRooms->sum('capacity') >= $guests);
+                    @endphp
+                    @if ($canBook && (auth()->guest() || auth()->user()->isUser()))
+                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-villa-line pt-4">
+                            <p class="max-w-lg text-sm text-villa-muted">Pilih satu atau dua kamar sesuai kapasitas total. Reservasi akan dikunci setelah admin menyetujui pengajuan Anda.</p>
+                            <a href="{{ route('reservations.create', $dates) }}" class="{{ $buttonClass }}">Ajukan reservasi <span class="ml-2" aria-hidden="true">→</span></a>
+                        </div>
+                    @elseif (!$canBook)
+                        <p class="mt-4 text-sm text-villa-muted">Belum ada kamar yang memenuhi tanggal dan kapasitas yang dipilih.</p>
+                    @endif
                 </section>
             @endif
         @endif
@@ -83,7 +98,7 @@
         <section aria-labelledby="judul-kalender" class="flex flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <p class="text-sm font-medium text-villa-muted">Kalender per unit</p>
+                    <p class="text-sm font-medium text-villa-muted">Kalender per kamar</p>
                     <h2 id="judul-kalender" class="text-2xl font-bold">{{ $monthLabel }}</h2>
                 </div>
                 <nav aria-label="Navigasi bulan" class="flex flex-wrap gap-2">
@@ -108,7 +123,7 @@
                 @forelse ($units as $unit)
                     <x-unit-availability-calendar :unit="$unit" :days="$calendar[$unit->id]" :month-label="$monthLabel" />
                 @empty
-                    <p class="rounded-xl border border-villa-line bg-villa-card p-4 text-sm text-villa-muted">Data unit villa belum tersedia.</p>
+                    <p class="rounded-xl border border-villa-line bg-villa-card p-4 text-sm text-villa-muted">Data kamar belum tersedia.</p>
                 @endforelse
             </div>
         </section>

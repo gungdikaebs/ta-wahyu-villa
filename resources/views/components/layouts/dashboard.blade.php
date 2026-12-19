@@ -25,13 +25,19 @@
                         'active' => request()->routeIs('admin.dashboard'),
                     ],
                     [
-                        'label' => 'Kelola unit villa',
+                        'label' => 'Kelola kamar',
                         'href' => route('admin.villa-units.index'),
                         'icon' => 'building',
                         'active' => request()->routeIs('admin.villa-units.*'),
                     ],
                     [
-                        'label' => 'Jadwal & reservasi',
+                        'label' => 'Kelola reservasi',
+                        'href' => route('admin.reservations.index'),
+                        'icon' => 'clipboard',
+                        'active' => request()->routeIs('admin.reservations.*'),
+                    ],
+                    [
+                        'label' => 'Kalender reservasi',
                         'href' => route('admin.schedule'),
                         'icon' => 'calendar',
                         'active' => request()->routeIs('admin.schedule'),
@@ -76,6 +82,18 @@
                         'icon' => 'dashboard',
                         'active' => request()->routeIs('dashboard'),
                     ],
+                    [
+                        'label' => 'Reservasi saya',
+                        'href' => route('reservations.index'),
+                        'icon' => 'clipboard',
+                        'active' => request()->routeIs('reservations.index', 'reservations.show'),
+                    ],
+                    [
+                        'label' => 'Ajukan reservasi',
+                        'href' => route('reservations.create'),
+                        'icon' => 'plus',
+                        'active' => request()->routeIs('reservations.create'),
+                    ],
                 ],
             ],
         ];
@@ -93,7 +111,7 @@
                     'active' => false,
                 ],
                 [
-                    'label' => 'Katalog unit',
+                    'label' => 'Katalog kamar',
                     'href' => route('villas.index'),
                     'icon' => 'building',
                     'active' => false,

@@ -15,7 +15,7 @@ class VillaUnitFactory extends Factory
 
         return [
             'number' => $number,
-            'name' => "Unit {$number}",
+            'name' => "Kamar {$number}",
         ];
     }
 }

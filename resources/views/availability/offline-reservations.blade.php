@@ -9,7 +9,7 @@
     </div>
 
     @if ($units->isEmpty())
-        <p class="text-sm text-villa-muted">Form reservasi tersedia setelah data unit villa tersedia.</p>
+        <p class="text-sm text-villa-muted">Form reservasi tersedia setelah data kamar tersedia.</p>
     @else
         <form method="POST" action="{{ route('admin.offline-reservations.store') }}"
             class="grid gap-4 rounded-2xl border border-villa-line bg-villa-card p-4 sm:p-5 lg:grid-cols-2">
@@ -22,7 +22,7 @@
                 @error('guest_name') <p id="guest-name-error" class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
             </div>
             <fieldset @if ($errors->has('unit_ids') || $errors->has('unit_ids.*')) aria-describedby="offline-units-error" @endif>
-                <legend class="mb-1.5 text-sm font-semibold">Unit yang dipesan</legend>
+                <legend class="mb-1.5 text-sm font-semibold">Kamar yang dipesan</legend>
                 <div class="flex flex-wrap gap-2">
                     @foreach ($units as $unit)
                         <label class="flex min-h-11 items-center gap-2 rounded-lg border border-villa-line px-3 text-sm">
@@ -61,7 +61,8 @@
         <ul class="mt-3 divide-y divide-villa-line">
             @forelse ($reservations as $reservation)
                 <li class="flex flex-wrap justify-between gap-2 py-2.5 text-sm">
-                    <span class="font-semibold">{{ $reservation->guest_name }}</span>
+                    <a href="{{ route('admin.reservations.show', $reservation) }}"
+                        class="font-semibold text-villa-accent hover:underline">{{ $reservation->guest_name }}</a>
                     <span class="text-villa-muted">{{ $reservation->units->pluck('name')->join(', ') }} · {{ $reservation->check_in->format('d/m/Y') }} hingga {{ $reservation->check_out->format('d/m/Y') }}</span>
                 </li>
             @empty

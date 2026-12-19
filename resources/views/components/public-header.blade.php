@@ -2,7 +2,7 @@
     $navigation = [
         ['label' => 'Beranda', 'url' => route('home'), 'active' => request()->routeIs('home')],
         ['label' => 'Villa', 'url' => route('home') . '#tentang-villa', 'active' => false],
-        ['label' => 'Unit', 'url' => route('villas.index'), 'active' => request()->routeIs('villas.index')],
+        ['label' => 'Kamar', 'url' => route('villas.index'), 'active' => request()->routeIs('villas.index')],
         ['label' => 'Destinasi Wisata', 'url' => route('home') . '#destinasi', 'active' => false],
         ['label' => 'Kalender', 'url' => route('availability.index'), 'active' => request()->routeIs('availability.index')],
     ];
@@ -12,7 +12,7 @@
     <div
         class="villa-wrap flex min-h-16 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:py-0">
         <a href="{{ route('home') }}"
-            class="villa-serif w-fit shrink-0 text-[1.35rem] leading-tight font-bold tracking-tight sm:text-[1.65rem]">
+            class="villa-serif inline-flex min-h-11 w-fit items-center text-[1.35rem] leading-tight font-bold tracking-tight sm:text-[1.65rem]">
             Wahyu Villa Canggu
         </a>
 
@@ -29,23 +29,23 @@
         <div class="hidden items-center justify-end gap-2.5 text-sm font-semibold lg:flex">
             @auth
                 <a href="{{ route(auth()->user()->role->dashboardRouteName()) }}"
-                    class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-villa-accent px-4 text-white transition-colors hover:bg-villa-dark">
+                    class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-villa-accent px-4 text-white transition-colors hover:bg-villa-dark">
                     <x-icon name="guest" class="size-4" /> Dashboard
                 </a>
             @else
                 <a href="{{ route('login') }}"
-                    class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-villa-accent px-4 text-villa-accent transition-colors hover:bg-villa-tint">
+                    class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-villa-accent px-4 text-villa-accent transition-colors hover:bg-villa-tint">
                     <x-icon name="guest" class="size-4" /> Login
                 </a>
                 <a href="{{ route('register') }}"
-                    class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-villa-accent px-4 text-white transition-colors hover:bg-villa-dark">
+                    class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-villa-accent px-4 text-white transition-colors hover:bg-villa-dark">
                     <x-icon name="mail" class="size-4" /> Registrasi
                 </a>
             @endauth
         </div>
 
         <details data-villa-menu class="group lg:hidden">
-            <summary
+            <summary aria-label="Menu navigasi"
                 class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-villa-line px-3 text-sm font-semibold text-villa-accent [&::-webkit-details-marker]:hidden">
                 <x-icon name="menu" class="size-5 group-open:hidden" />
                 <x-icon name="close" class="hidden size-5 group-open:block" />

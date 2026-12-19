@@ -62,6 +62,6 @@ class VillaUnitController extends Controller
         }
 
         return redirect()->route('admin.villa-units.index')
-            ->with('status', 'Data unit berhasil disimpan.');
+            ->with('status', 'Data kamar berhasil disimpan.');
     }
 }

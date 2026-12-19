@@ -17,9 +17,10 @@
 </head>
 
 <body class="villa-site flex min-h-screen flex-col bg-villa-cream text-villa-ink antialiased">
+    <a href="#konten-utama" class="villa-skip-link">Lewati navigasi</a>
     <x-public-header />
 
-    <main class="grow">
+    <main id="konten-utama" class="grow">
         {{ $slot }}
     </main>
 
