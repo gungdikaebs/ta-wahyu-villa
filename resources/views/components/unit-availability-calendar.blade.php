@@ -3,6 +3,7 @@
 @php
     $statuses = [
         'available' => ['✓', 'Tersedia', 'bg-emerald-50 text-emerald-800'],
+        'pending_payment' => ['…', 'Menunggu pembayaran (terkunci)', 'bg-amber-100 text-amber-900'],
         'occupied' => ['×', 'Terisi', 'bg-red-50 text-red-800'],
         'past' => ['–', 'Lewat', 'bg-villa-tint text-villa-muted'],
     ];

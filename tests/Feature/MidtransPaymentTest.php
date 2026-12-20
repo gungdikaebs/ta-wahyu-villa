@@ -127,11 +127,14 @@ test('webhook and status refresh verify signature and amount while browser callb
     });
 
     $customer = User::factory()->create();
-    $reservation = Reservation::factory()->create([
+    $room = VillaUnit::factory()->create();
+    $reservation = Reservation::factory()->hasAttached($room, [], 'units')->create([
         'source' => 'online',
         'created_by' => $customer->id,
         'status' => ReservationStatus::Confirmed,
         'total_amount' => 1200000,
+        'check_in' => '2030-03-10',
+        'check_out' => '2030-03-12',
     ]);
     $payment = Payment::factory()->create([
         'reservation_id' => $reservation->id,
@@ -173,6 +176,10 @@ test('webhook and status refresh verify signature and amount while browser callb
     ];
     $this->postJson(route('midtrans.notifications'), $notification)->assertOk();
     expect($payment->refresh()->status)->toBe(PaymentStatus::Pending);
+    $this->get(route('availability.index', ['check_in' => '2030-03-10', 'check_out' => '2030-03-12']))
+        ->assertOk()
+        ->assertViewHas('unavailable', [$room->id => true])
+        ->assertSee('data-date="2030-03-10" data-status="pending_payment"', false);
     $providerStatus = 'settlement';
     $this->postJson(route('midtrans.notifications'), $notification)->assertOk();
     $providerStatus = 'pending';
@@ -182,6 +189,11 @@ test('webhook and status refresh verify signature and amount while browser callb
     expect($payment->status)->toBe(PaymentStatus::Paid)
         ->and($payment->payment_type)->toBe('gopay')
         ->and($payment->paid_at)->not->toBeNull();
+
+    $this->get(route('availability.index', ['check_in' => '2030-03-10', 'check_out' => '2030-03-12']))
+        ->assertOk()
+        ->assertViewHas('unavailable', [$room->id => true])
+        ->assertSee('data-date="2030-03-10" data-status="occupied"', false);
 
     $providerStatus = 'settlement';
     $refreshReservation = Reservation::factory()->create([
@@ -263,7 +275,9 @@ test('reconciliation expires unpaid bills releases rooms and flags late settleme
         ->and($paidReservation->refresh()->status)->toBe(ReservationStatus::Confirmed);
 
     $this->get(route('availability.index', ['check_in' => '2030-03-10', 'check_out' => '2030-03-12']))
-        ->assertViewHas('unavailable', []);
+        ->assertOk()
+        ->assertViewHas('unavailable', [])
+        ->assertSee('data-date="2030-03-10" data-status="available"', false);
 
     $cancelledReservation = Reservation::factory()->hasAttached($room, [], 'units')->create([
         'source' => 'online',

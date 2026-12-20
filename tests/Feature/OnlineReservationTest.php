@@ -75,9 +75,16 @@ test('a pending customer booking for two rooms stays available and appears only 
 
     $this->assertDatabaseHas('reservations', ['id' => $reservation->id, 'status' => 'confirmed']);
     $this->get(route('availability.index', $dates))->assertOk()->assertViewHas('unavailable', [$first->id => true, $second->id => true])
+        ->assertSee('data-date="2030-03-10" data-status="pending_payment"', false)
+        ->assertSee('Menunggu pembayaran (terkunci)')
         ->assertDontSee($customer->name);
+    $this->get(route('home'))->assertOk()
+        ->assertSee('data-date="2030-03-10" data-status="pending_payment"', false)
+        ->assertDontSee($customer->name);
+    $this->get(route('admin.schedule'))->assertOk()
+        ->assertSee('data-date="2030-03-10" data-status="pending_payment"', false);
     $this->actingAs(User::factory()->owner()->create())->get(route('owner.schedule', ['month' => '2030-03']))
-        ->assertOk()->assertSee('data-date="2030-03-10" data-status="occupied"', false)->assertDontSee($customer->name);
+        ->assertOk()->assertSee('data-date="2030-03-10" data-status="pending_payment"', false)->assertDontSee($customer->name);
 });
 
 test('overlapping pending bookings can coexist but only the first approval succeeds until cancellation', function () {

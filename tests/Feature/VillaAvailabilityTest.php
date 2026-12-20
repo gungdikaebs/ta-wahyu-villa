@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\PaymentStatus;
+use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Models\VillaUnit;
@@ -178,3 +180,28 @@ test('the homepage shows each room calendar without revealing who booked the roo
         ], false)
         ->assertDontSee('Tamu Teras');
 });
+
+test('an unresolved payment keeps its room locked even after the invoice deadline', function (PaymentStatus $status) {
+    $this->travelTo(Carbon::parse('2030-03-05 12:00', 'Asia/Makassar'));
+    $first = VillaUnit::factory()->create(['number' => 1]);
+    $second = VillaUnit::factory()->create(['number' => 2]);
+    $reservation = Reservation::factory()->hasAttached($first, [], 'units')->create([
+        'source' => 'online',
+        'check_in' => '2030-03-10',
+        'check_out' => '2030-03-12',
+    ]);
+    $payment = Payment::factory()->for($reservation)->create([
+        'status' => $status,
+        'expires_at' => now()->subMinute(),
+    ]);
+
+    $this->get(route('availability.index', ['check_in' => '2030-03-10', 'check_out' => '2030-03-12']))
+        ->assertOk()
+        ->assertViewHas('unavailable', [$first->id => true])
+        ->assertViewHas('calendar', function (array $calendar) use ($first, $second): bool {
+            return collect($calendar[$first->id])->firstWhere('date', '2030-03-10')['status'] === 'pending_payment'
+                && collect($calendar[$first->id])->firstWhere('date', '2030-03-12')['status'] === 'available'
+                && collect($calendar[$second->id])->firstWhere('date', '2030-03-10')['status'] === 'available';
+        })
+        ->assertDontSee($payment->order_id);
+})->with([PaymentStatus::Failed, PaymentStatus::Review, PaymentStatus::Expired, PaymentStatus::Cancelled]);

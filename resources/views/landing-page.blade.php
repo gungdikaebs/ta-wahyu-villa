@@ -115,6 +115,7 @@
                     </fieldset>
                     <ul aria-label="Keterangan status tanggal" class="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-medium text-villa-muted">
                         <li><span class="font-bold text-emerald-800">✓</span> Tersedia</li>
+                        <li><span aria-hidden="true" class="font-bold text-amber-900">…</span> Menunggu pembayaran (terkunci)</li>
                         <li><span class="font-bold text-red-800">×</span> Terisi</li>
                         <li>– Lewat</li>
                     </ul>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PaymentStatus;
 use App\Models\Reservation;
 use App\Models\VillaUnit;
 use Illuminate\Database\Eloquent\Builder;
@@ -92,7 +93,7 @@ class VillaAvailability
                     $query->orWhere(fn (Builder $range) => $range->overlapping($checkIn, $checkOut));
                 }
             })
-            ->with(['units:id,name'])
+            ->with(['units:id,name', 'payment:id,reservation_id,status,paid_at'])
             ->orderBy('check_in')
             ->orderBy('id')
             ->get($columns);
@@ -133,10 +134,14 @@ class VillaAvailability
         foreach ($reservations as $reservation) {
             $start = max($monthStart, $reservation->check_in->toDateString());
             $end = min($nextMonth, $reservation->check_out->toDateString());
+            $payment = $reservation->payment;
+            $status = $payment !== null && $payment->status !== PaymentStatus::Paid && $payment->paid_at === null
+                ? 'pending_payment'
+                : 'occupied';
 
             for ($day = Carbon::parse($start, $month->timezone); $day->toDateString() < $end; $day->addDay()) {
                 foreach ($reservation->units as $unit) {
-                    $occupied[$unit->id][$day->toDateString()] = true;
+                    $occupied[$unit->id][$day->toDateString()] = $status;
                 }
             }
         }
@@ -152,8 +157,7 @@ class VillaAvailability
                 $date = $day->toDateString();
                 $status = match (true) {
                     ! $staff && $date < $today => 'past',
-                    isset($occupied[$unit->id][$date]) => 'occupied',
-                    default => 'available',
+                    default => $occupied[$unit->id][$date] ?? 'available',
                 };
 
                 $days[] = ['day' => $day->day, 'date' => $date, 'status' => $status];

@@ -115,6 +115,7 @@
 
             <ul aria-label="Keterangan status tanggal" class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-villa-muted">
                 <li><span aria-hidden="true" class="font-bold text-emerald-800">✓</span> Tersedia</li>
+                <li><span aria-hidden="true" class="font-bold text-amber-900">…</span> Menunggu pembayaran (terkunci)</li>
                 <li><span aria-hidden="true" class="font-bold text-red-800">×</span> Terisi</li>
                 @unless ($staff)
                     <li><span aria-hidden="true">–</span> Lewat</li>
