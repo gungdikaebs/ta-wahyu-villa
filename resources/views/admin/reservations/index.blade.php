@@ -69,7 +69,13 @@
                             <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                                 <span class="inline-flex rounded-md bg-villa-tint px-2.5 py-1 text-xs font-semibold text-villa-muted">{{ ucfirst($reservation->source) }}</span>
                                 <x-reservation-status :status="$reservation->status" />
+                                @if ($reservation->source === 'online')
+                                    <x-payment-status :status="$reservation->payment?->status" />
+                                @endif
                             </div>
+                            @if ($reservation->total_amount !== null)
+                                <p class="mt-1.5 text-sm font-semibold tabular-nums text-villa-ink">Rp {{ number_format($reservation->total_amount, 0, ',', '.') }}</p>
+                            @endif
                         </div>
                         <a href="{{ route('admin.reservations.show', ['reservation' => $reservation] + $filters + ['page' => $reservations->currentPage() > 1 ? $reservations->currentPage() : null]) }}"
                             aria-label="Lihat detail reservasi {{ $reservation->id }}"

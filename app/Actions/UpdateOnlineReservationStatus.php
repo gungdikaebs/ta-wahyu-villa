@@ -5,13 +5,19 @@ namespace App\Actions;
 use App\Enums\ReservationStatus;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Services\PaymentService;
+use App\Services\ReservationQuote;
 use App\Services\VillaAvailability;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class UpdateOnlineReservationStatus
 {
-    public function __construct(private VillaAvailability $availability) {}
+    public function __construct(
+        private VillaAvailability $availability,
+        private PaymentService $payments,
+        private ReservationQuote $quote,
+    ) {}
 
     public function handle(Reservation $reservation, ReservationStatus $target, ?User $customer = null): void
     {
@@ -58,9 +64,19 @@ class UpdateOnlineReservationStatus
 
                 $this->availability->ensureCapacity($rooms, $current->guests);
                 $this->availability->ensureAvailable($roomIds, $checkIn, $current->check_out->toDateString());
+
+                if ($current->total_amount === null || $current->total_amount <= 0) {
+                    $this->quote->store($current, $rooms);
+                }
+
+                $this->payments->createInvoice($current);
+            }
+
+            if ($target === ReservationStatus::Cancelled) {
+                $this->payments->cancelForReservation($current);
             }
 
             $current->update(['status' => $target]);
-        }, attempts: 3);
+        });
     }
 }

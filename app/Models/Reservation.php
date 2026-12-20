@@ -12,8 +12,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['created_by', 'source', 'guest_name', 'check_in', 'check_out', 'status', 'guests'])]
+#[Fillable(['created_by', 'source', 'guest_name', 'check_in', 'check_out', 'status', 'guests', 'total_amount'])]
 class Reservation extends Model
 {
     /** @use HasFactory<ReservationFactory> */
@@ -32,6 +33,7 @@ class Reservation extends Model
             'check_out' => 'immutable_date',
             'status' => ReservationStatus::class,
             'guests' => 'integer',
+            'total_amount' => 'integer',
         ];
     }
 
@@ -65,7 +67,13 @@ class Reservation extends Model
     /** @return BelongsToMany<VillaUnit, $this> */
     public function units(): BelongsToMany
     {
-        return $this->belongsToMany(VillaUnit::class);
+        return $this->belongsToMany(VillaUnit::class)->withPivot('nightly_rate');
+    }
+
+    /** @return HasOne<Payment, $this> */
+    public function payment(): HasOne
+    {
+        return $this->hasOne(Payment::class);
     }
 
     /** @param Builder<Reservation> $query */

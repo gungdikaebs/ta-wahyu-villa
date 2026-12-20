@@ -11,9 +11,15 @@
             <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</p>
         @endif
 
-        @error('status')
-            <p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</p>
-        @enderror
+        @if ($errors->any())
+            <div role="alert" class="max-w-3xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <ul class="list-disc space-y-1 pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
         <section aria-labelledby="status-heading" class="max-w-3xl rounded-2xl border border-villa-line bg-villa-card p-4 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -37,6 +43,8 @@
                 @endswitch
             </p>
         </section>
+
+        <x-payment-details :reservation="$reservation" />
 
         <section aria-labelledby="reservation-detail-heading" class="max-w-3xl rounded-2xl border border-villa-line bg-villa-card">
             <h2 id="reservation-detail-heading" class="border-b border-villa-line px-4 py-4 text-lg font-semibold sm:px-6">Informasi menginap</h2>
@@ -68,6 +76,7 @@
             </dl>
         </section>
 
+
         @if (in_array($reservation->status, [\App\Enums\ReservationStatus::Pending, \App\Enums\ReservationStatus::Confirmed], true))
             <section aria-labelledby="cancellation-heading" class="max-w-3xl rounded-2xl border border-villa-line bg-villa-card p-4 sm:p-6">
                 <h2 id="cancellation-heading" class="text-lg font-semibold">Pembatalan reservasi</h2>
@@ -81,7 +90,7 @@
                         <summary class="villa-btn-secondary w-fit list-none text-red-800 hover:bg-red-50 [&::-webkit-details-marker]:hidden">Batalkan reservasi</summary>
                         <form method="POST" action="{{ route('reservations.cancel', $reservation) }}" class="mt-3 rounded-xl border border-red-200 bg-red-50 p-4">
                             @csrf
-                            <p class="text-sm text-red-900">Anda yakin ingin membatalkan reservasi ini? Pembatalan berlaku untuk seluruh kamar dalam reservasi.</p>
+                            <p class="text-sm text-red-900">Anda yakin ingin membatalkan reservasi ini? Pembatalan berlaku untuk seluruh kamar dalam reservasi. Jika pembayaran sudah lunas, admin akan menangani pengembalian penuh sesuai metode pembayaran.</p>
                             <button type="submit" class="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg bg-red-800 px-4 text-sm font-semibold text-white hover:bg-red-900">Ya, batalkan reservasi</button>
                         </form>
                     </details>

@@ -3,7 +3,9 @@
     $oldDate = fn (string $field, ?string $value): ?string => $hasDates ? $value : (is_string(old($field)) ? old($field) : $value);
     $oldGuests = $hasDates ? $guests : (is_scalar(old('guests')) ? old('guests') : $guests);
     $inputClass = 'min-h-11 w-full rounded-lg border border-villa-line bg-villa-card px-3 py-2 text-sm text-villa-ink';
-    $eligibleRooms = $units->filter(fn ($unit) => !isset($unavailable[$unit->id]) && ($guests === null || $unit->capacity !== null));
+    $eligibleRooms = $units->filter(fn ($unit) => !isset($unavailable[$unit->id]) && $unit->nightly_rate > 0 && ($guests === null || $unit->capacity !== null));
+    $nights = $hasDates ? (int) \Carbon\CarbonImmutable::parse($checkIn)->diffInDays(\Carbon\CarbonImmutable::parse($checkOut)) : 0;
+    $selectedAmount = $eligibleRooms->whereIn('id', (array) old('unit_ids', []))->sum('nightly_rate') * $nights;
     $canBook = $eligibleRooms->isNotEmpty() && ($guests === null || $eligibleRooms->sum('capacity') >= $guests);
 @endphp
 
@@ -81,7 +83,8 @@
                             @php
                                 $occupied = isset($unavailable[$unit->id]);
                                 $capacityUnknown = $guests !== null && $unit->capacity === null;
-                                $disabled = $occupied || $capacityUnknown || !$canBook;
+                                $rateUnknown = $unit->nightly_rate === null || $unit->nightly_rate <= 0;
+                                $disabled = $occupied || $capacityUnknown || $rateUnknown || !$canBook;
                             @endphp
                             <label @class([
                                 'flex items-start gap-3 rounded-xl border border-villa-line p-4',
@@ -90,6 +93,7 @@
                             ])>
                                 <input type="checkbox" name="unit_ids[]" value="{{ $unit->id }}"
                                     class="mt-0.5 size-5 shrink-0 accent-villa-accent"
+                                    data-booking-room-amount="{{ $rateUnknown ? 0 : $unit->nightly_rate * $nights }}"
                                     @checked(!$disabled && in_array($unit->id, (array) old('unit_ids', [])))
                                     @disabled($disabled)>
                                 <span class="min-w-0 flex-1">
@@ -97,10 +101,16 @@
                                     <span class="mt-1 block text-sm text-villa-muted">
                                         {{ $unit->capacity === null ? 'Kapasitas belum diatur' : 'Kapasitas '.$unit->capacity.' tamu' }}
                                     </span>
+                                    @if (!$rateUnknown)
+                                        <span class="mt-2 block text-base font-semibold tabular-nums text-villa-ink">Rp {{ number_format($unit->nightly_rate, 0, ',', '.') }} <span class="text-xs font-normal text-villa-muted">/ malam</span></span>
+                                        <span class="mt-0.5 block text-xs text-villa-muted">Rp {{ number_format($unit->nightly_rate * $nights, 0, ',', '.') }} untuk {{ $nights }} malam</span>
+                                    @endif
                                     @if ($occupied)
                                         <span class="mt-3 inline-flex rounded-md bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-900">Terisi</span>
                                     @elseif ($capacityUnknown)
                                         <span class="mt-3 inline-flex rounded-md bg-stone-200 px-2.5 py-1 text-xs font-semibold text-stone-700">Kapasitas belum tersedia</span>
+                                    @elseif ($rateUnknown)
+                                        <span class="mt-3 inline-flex rounded-md bg-stone-200 px-2.5 py-1 text-xs font-semibold text-stone-700">Tarif belum tersedia</span>
                                     @else
                                         <span class="mt-3 inline-flex rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-900">Tersedia</span>
                                     @endif
@@ -112,10 +122,25 @@
                     </div>
                     @if (!$canBook)
                         <p role="status" class="mt-4 text-sm text-villa-muted">
-                            Tidak ada pilihan kamar yang memenuhi tanggal dan kapasitas yang dipilih. Silakan periksa kembali tanggal atau jumlah tamu.
+                            Tidak ada pilihan kamar dengan tarif dan ketersediaan yang memenuhi kebutuhan menginap. Silakan periksa kembali tanggal atau jumlah tamu.
                         </p>
                     @endif
                 </fieldset>
+
+                <section aria-labelledby="booking-summary-heading" class="rounded-2xl border border-villa-line bg-villa-card p-4 sm:p-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h2 id="booking-summary-heading" class="text-lg font-semibold text-villa-ink">Estimasi pembayaran</h2>
+                            <p class="mt-1 text-sm text-villa-muted">Tarif kamar terpilih × {{ $nights }} malam</p>
+                        </div>
+                        <p data-booking-total aria-live="polite" class="text-2xl font-bold tabular-nums text-villa-ink">
+                            Rp {{ number_format($selectedAmount, 0, ',', '.') }}
+                        </p>
+                    </div>
+                    <p class="mt-3 border-t border-villa-line pt-3 text-sm leading-relaxed text-villa-muted">
+                        Pembayaran lunas 100% melalui Midtrans Sandbox tersedia setelah admin menyetujui reservasi. Selesaikan pembayaran dalam 2 jam sejak persetujuan. Nilai tagihan dihitung ulang oleh sistem saat pengajuan.
+                    </p>
+                </section>
 
                 <div class="flex flex-col gap-4 rounded-2xl border border-villa-line bg-villa-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                     <div class="max-w-lg">

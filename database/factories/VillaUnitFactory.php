@@ -16,6 +16,7 @@ class VillaUnitFactory extends Factory
         return [
             'number' => $number,
             'name' => "Kamar {$number}",
+            'nightly_rate' => 1200000,
         ];
     }
 }

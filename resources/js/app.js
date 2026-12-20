@@ -90,3 +90,22 @@ if (bookingDates && bookingRequest && bookingSubmit && bookingRefreshNotice) {
     window.addEventListener('pageshow', checkBookingDates);
     checkBookingDates();
 }
+
+const bookingTotal = document.querySelector('[data-booking-total]');
+
+if (bookingRequest && bookingTotal) {
+    const roomChoices = [...bookingRequest.querySelectorAll('[data-booking-room-amount]')];
+    const rupiah = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+
+    function updateBookingTotal() {
+        const total = roomChoices.reduce((sum, room) => (
+            room.checked && !room.disabled ? sum + Number(room.dataset.bookingRoomAmount) : sum
+        ), 0);
+
+        bookingTotal.textContent = `Rp ${rupiah.format(total)}`;
+    }
+
+    bookingRequest.addEventListener('change', updateBookingTotal);
+    window.addEventListener('pageshow', updateBookingTotal);
+    updateBookingTotal();
+}

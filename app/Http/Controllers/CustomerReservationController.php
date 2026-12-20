@@ -9,9 +9,11 @@ use App\Http\Requests\AvailabilityRequest;
 use App\Http\Requests\StoreOnlineReservationRequest;
 use App\Models\Reservation;
 use App\Models\VillaUnit;
+use App\Services\MidtransException;
 use App\Services\VillaAvailability;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CustomerReservationController extends Controller
@@ -22,7 +24,7 @@ class CustomerReservationController extends Controller
             'reservations' => Reservation::query()
                 ->where('source', 'online')
                 ->where('created_by', $request->user()->getKey())
-                ->with('units:id,name')
+                ->with(['units:id,name', 'payment:id,reservation_id,status'])
                 ->latest()
                 ->orderByDesc('id')
                 ->paginate(15),
@@ -71,7 +73,7 @@ class CustomerReservationController extends Controller
         abort_unless($reservation->belongsToCustomer($request->user()), 404);
 
         return view('reservations.show', [
-            'reservation' => $reservation->load('units:id,name'),
+            'reservation' => $reservation->load(['units:id,name', 'payment']),
         ]);
     }
 
@@ -79,7 +81,11 @@ class CustomerReservationController extends Controller
     {
         abort_unless($reservation->belongsToCustomer($request->user()), 404);
 
-        $update->handle($reservation, ReservationStatus::Cancelled, $request->user());
+        try {
+            $update->handle($reservation, ReservationStatus::Cancelled, $request->user());
+        } catch (MidtransException) {
+            throw ValidationException::withMessages(['status' => 'Pembatalan belum dapat diverifikasi oleh Midtrans. Silakan coba lagi.']);
+        }
 
         return redirect()->route('reservations.show', $reservation)
             ->with('status', 'Reservasi berhasil dibatalkan.');

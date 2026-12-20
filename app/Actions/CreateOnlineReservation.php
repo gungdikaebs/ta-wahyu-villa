@@ -5,13 +5,14 @@ namespace App\Actions;
 use App\Enums\ReservationStatus;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Services\ReservationQuote;
 use App\Services\VillaAvailability;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class CreateOnlineReservation
 {
-    public function __construct(private VillaAvailability $availability) {}
+    public function __construct(private VillaAvailability $availability, private ReservationQuote $quote) {}
 
     /** @param list<int> $unitIds */
     public function handle(User $customer, string $checkIn, string $checkOut, array $unitIds, ?int $guests): Reservation
@@ -36,7 +37,7 @@ class CreateOnlineReservation
                 'guests' => $guests,
             ]);
 
-            $reservation->units()->attach($unitIds);
+            $this->quote->store($reservation, $rooms);
 
             return $reservation;
         }, attempts: 3);

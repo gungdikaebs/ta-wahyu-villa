@@ -3,7 +3,7 @@
         <header class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-villa-ink sm:text-[1.75rem]">Reservasi Saya</h1>
-                <p class="mt-1.5 text-sm text-villa-muted">Pantau status kamar dan tanggal yang telah Anda ajukan.</p>
+                <p class="mt-1.5 text-sm text-villa-muted">Pantau tanggal, status reservasi, dan pembayaran Anda.</p>
             </div>
             <a href="{{ route('reservations.create') }}" class="villa-btn-primary">
                 <x-icon name="plus" class="size-4" /> Reservasi baru
@@ -27,7 +27,13 @@
                         </div>
                         <div>
                             <p class="mb-1.5 text-sm tabular-nums text-villa-ink">{{ $reservation->check_in->format('d/m/Y') }} – {{ $reservation->check_out->format('d/m/Y') }}</p>
-                            <x-reservation-status :status="$reservation->status" />
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <x-reservation-status :status="$reservation->status" />
+                                <x-payment-status :status="$reservation->payment?->status" />
+                            </div>
+                            @if ($reservation->total_amount !== null)
+                                <p class="mt-1.5 text-sm font-semibold tabular-nums text-villa-ink">Rp {{ number_format($reservation->total_amount, 0, ',', '.') }}</p>
+                            @endif
                         </div>
                         <a href="{{ route('reservations.show', $reservation) }}" aria-label="Detail reservasi {{ $reservation->id }}"
                             class="villa-btn-secondary justify-self-start sm:justify-self-end">

@@ -7,8 +7,10 @@ use App\Enums\ReservationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateReservationStatusRequest;
 use App\Models\Reservation;
+use App\Services\MidtransException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ReservationController extends Controller
@@ -25,7 +27,7 @@ class ReservationController extends Controller
         $status = is_string($status) ? ReservationStatus::tryFrom($status)?->value ?? '' : '';
         $today = today(config('app.villa_timezone'))->toDateString();
 
-        $reservations = Reservation::query()->with('units:id,name');
+        $reservations = Reservation::query()->with(['units:id,name', 'payment:id,reservation_id,status']);
 
         if ($search !== '') {
             $pattern = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
@@ -65,7 +67,7 @@ class ReservationController extends Controller
 
     public function show(Request $request, Reservation $reservation): View
     {
-        $reservation->load('units:id,name');
+        $reservation->load(['units:id,name', 'payment']);
 
         return view('admin.reservations.show', [
             'reservation' => $reservation,
@@ -77,7 +79,11 @@ class ReservationController extends Controller
     {
         $status = ReservationStatus::from($request->validated('status'));
 
-        $update->handle($reservation, $status);
+        try {
+            $update->handle($reservation, $status);
+        } catch (MidtransException) {
+            throw ValidationException::withMessages(['status' => 'Pembatalan belum dapat diverifikasi oleh Midtrans. Silakan coba lagi.']);
+        }
 
         return redirect()->route('admin.reservations.show', $reservation)
             ->with('status', 'Status reservasi berhasil diperbarui menjadi '.$status->label().'.');

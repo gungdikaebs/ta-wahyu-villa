@@ -69,6 +69,8 @@
                                 <span class="text-sm font-semibold">{{ $unit->name }}</span>
                                 @if (isset($unavailable[$unit->id]))
                                     <span class="rounded-md bg-red-50 px-2 py-1 text-xs font-semibold text-red-800">Tidak tersedia</span>
+                                @elseif ($unit->nightly_rate === null || $unit->nightly_rate <= 0)
+                                    <span class="rounded-md bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-700">Tarif belum tersedia</span>
                                 @elseif ($guests !== null && $unit->capacity === null)
                                     <span class="rounded-md bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-700">Kapasitas belum diatur</span>
                                 @elseif ($guests !== null && $unit->capacity < $guests)
@@ -80,7 +82,7 @@
                         @endforeach
                     </ul>
                     @php
-                        $bookableRooms = $units->filter(fn ($unit) => !isset($unavailable[$unit->id]) && ($guests === null || $unit->capacity !== null));
+                        $bookableRooms = $units->filter(fn ($unit) => !isset($unavailable[$unit->id]) && $unit->nightly_rate > 0 && ($guests === null || $unit->capacity !== null));
                         $canBook = $bookableRooms->isNotEmpty() && ($guests === null || $bookableRooms->sum('capacity') >= $guests);
                     @endphp
                     @if ($canBook && (auth()->guest() || auth()->user()->isUser()))

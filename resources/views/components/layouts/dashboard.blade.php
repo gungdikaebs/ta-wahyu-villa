@@ -37,6 +37,12 @@
                         'active' => request()->routeIs('admin.reservations.*'),
                     ],
                     [
+                        'label' => 'Pembayaran',
+                        'href' => route('admin.payments.index'),
+                        'icon' => 'clipboard',
+                        'active' => request()->routeIs('admin.payments.*'),
+                    ],
+                    [
                         'label' => 'Kalender reservasi',
                         'href' => route('admin.schedule'),
                         'icon' => 'calendar',
@@ -61,6 +67,12 @@
                         'href' => route('owner.dashboard'),
                         'icon' => 'dashboard',
                         'active' => request()->routeIs('owner.dashboard'),
+                    ],
+                    [
+                        'label' => 'Pembayaran',
+                        'href' => route('owner.payments.index'),
+                        'icon' => 'clipboard',
+                        'active' => request()->routeIs('owner.payments.*'),
                     ],
                     [
                         'label' => 'Jadwal villa',

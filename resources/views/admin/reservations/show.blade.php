@@ -14,7 +14,7 @@
 
         @if ($errors->any())
             <div role="alert" class="max-w-3xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                <p class="font-semibold">Status reservasi belum berhasil diperbarui.</p>
+                <p class="font-semibold">Permintaan belum berhasil diproses.</p>
                 <ul class="mt-2 list-disc space-y-1 pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -30,7 +30,7 @@
             </div>
 
             @if ($reservation->source === 'online' && $reservation->status === \App\Enums\ReservationStatus::Pending)
-                <p class="mt-3 text-sm leading-relaxed text-villa-muted">Kamar belum terkunci. Persetujuan akan memeriksa kembali ketersediaan dan kapasitas semua kamar sebelum menguncinya.</p>
+                <p class="mt-3 text-sm leading-relaxed text-villa-muted">Kamar belum terkunci. Persetujuan akan memeriksa kembali ketersediaan dan kapasitas semua kamar sebelum menguncinya. Tagihan lunas otomatis berlaku selama 2 jam sejak persetujuan.</p>
                 <div class="mt-4 flex flex-wrap gap-2">
                     <form method="POST" action="{{ route('admin.reservations.status', $reservation) }}">
                         @csrf
@@ -44,7 +44,7 @@
                     </form>
                 </div>
             @elseif ($reservation->source === 'online' && $reservation->status === \App\Enums\ReservationStatus::Confirmed)
-                <p class="mt-3 text-sm leading-relaxed text-villa-muted">Kamar telah dikunci untuk periode ini. Pembatalan akan melepas kembali semua kamar yang dipesan.</p>
+                <p class="mt-3 text-sm leading-relaxed text-villa-muted">Kamar telah dikunci untuk periode ini. Pembatalan akan melepas kembali semua kamar yang dipesan dan memerlukan penanganan refund bila pembayaran sudah lunas.</p>
                 <form method="POST" action="{{ route('admin.reservations.status', $reservation) }}" class="mt-4">
                     @csrf
                     <input type="hidden" name="status" value="cancelled">
@@ -52,6 +52,8 @@
                 </form>
             @endif
         </section>
+
+        <x-payment-details :reservation="$reservation" :admin="true" />
 
         <section aria-labelledby="reservation-heading" class="max-w-3xl rounded-2xl border border-villa-line bg-villa-card">
             <h2 id="reservation-heading" class="border-b border-villa-line px-4 py-4 text-lg font-semibold sm:px-6">Informasi menginap</h2>
