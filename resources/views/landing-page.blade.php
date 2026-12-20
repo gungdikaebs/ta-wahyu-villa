@@ -94,30 +94,41 @@
     </section>
 
     <div class="villa-wrap grid gap-14 py-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10 lg:py-24 xl:gap-16">
-        <section aria-labelledby="home-calendar-title" class="min-w-0">
+        <section aria-labelledby="home-calendar-title" class="flex min-w-0 flex-col">
             <p class="villa-eyebrow">Kalender</p>
             <h2 id="home-calendar-title" class="villa-section-title">Jadwal kamar</h2>
-            <div class="mt-7 rounded-2xl border border-villa-line bg-villa-card p-4 sm:p-6">
-                <div class="flex flex-wrap items-center justify-between gap-x-3">
-                    <h3 class="villa-serif text-xl font-bold">{{ $monthLabel }}</h3>
-                    <a href="{{ route('availability.index') }}" class="villa-home-link">Kalender lengkap <x-icon name="arrow-right" /></a>
+            <div class="mt-7 flex grow flex-col rounded-2xl border border-villa-line bg-villa-card p-5 sm:p-6">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-4">
+                    <div>
+                        <h3 class="villa-serif text-2xl leading-tight font-bold tracking-tight text-villa-dark">{{ $monthLabel }}</h3>
+                        <p class="mt-1 text-[13px] text-villa-muted">Waktu Bali (WITA)</p>
+                    </div>
+                    <a href="{{ route('availability.index') }}" class="villa-home-link shrink-0">Kalender lengkap <x-icon name="arrow-right" /></a>
                 </div>
                 @if ($units->isNotEmpty())
-                    <fieldset @class(['mt-3 grid min-w-0 gap-x-2 gap-y-4', 'grid-cols-2' => $units->count() > 1, 'grid-cols-1' => $units->count() === 1])>
+                    <fieldset @class(['grid min-w-0 border-t border-villa-line pt-1', 'grid-cols-2' => $units->count() > 1, 'grid-cols-1' => $units->count() === 1])>
                         <legend class="sr-only">Pilih kamar untuk melihat jadwal</legend>
                         @foreach ($units as $unit)
                             <input type="radio" name="calendar-room" id="calendar-room-{{ $unit->id }}" value="{{ $unit->id }}" @checked($loop->first) class="sr-only">
                             <label for="calendar-room-{{ $unit->id }}" class="villa-room-choice">{{ $unit->name }}</label>
-                            <div class="villa-room-calendar">
+                            <div class="villa-room-calendar pt-5 pb-4">
                                 <x-unit-availability-calendar :unit="$unit" :days="$calendar[$unit->id]" :month-label="$monthLabel" :compact="true" />
                             </div>
                         @endforeach
                     </fieldset>
-                    <ul aria-label="Keterangan status tanggal" class="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-medium text-villa-muted">
-                        <li><span class="font-bold text-emerald-800">✓</span> Tersedia</li>
-                        <li><span aria-hidden="true" class="font-bold text-amber-900">…</span> Menunggu pembayaran (terkunci)</li>
-                        <li><span class="font-bold text-red-800">×</span> Terisi</li>
-                        <li>– Lewat</li>
+                    <ul aria-label="Keterangan status tanggal" class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-villa-line pt-4 text-[13px] text-villa-muted">
+                        <li class="inline-flex items-center gap-2">
+                            <span aria-hidden="true" class="size-3 rounded-[3px] border border-villa-line bg-villa-card"></span> Tersedia
+                        </li>
+                        <li class="inline-flex items-center gap-2">
+                            <span aria-hidden="true" class="size-3 rounded-[3px] bg-amber-100/90"></span> Menunggu pembayaran (terkunci)
+                        </li>
+                        <li class="inline-flex items-center gap-2">
+                            <span aria-hidden="true" class="size-3 rounded-[3px] bg-red-100/80"></span> Terisi
+                        </li>
+                        <li class="inline-flex items-center gap-2">
+                            <span aria-hidden="true" class="text-villa-muted/50">01</span> Lewat
+                        </li>
                     </ul>
                 @else
                     <p class="mt-4 text-villa-muted">Jadwal kamar belum tersedia.</p>

@@ -45,21 +45,27 @@
 }
 
 .villa-room-choice {
-    @apply row-start-1 flex min-h-11 min-w-0 cursor-pointer items-center justify-center rounded-lg border border-villa-line px-2 text-center text-sm font-semibold wrap-anywhere text-villa-accent transition-colors hover:bg-villa-tint;
+    @apply row-start-1 flex min-h-11 min-w-0 cursor-pointer items-center justify-center border-b-2 border-transparent px-3 text-center text-sm font-medium wrap-anywhere text-villa-muted transition-colors hover:text-villa-ink;
 }
 
 input:checked + .villa-room-choice {
-    @apply border-villa-accent bg-villa-accent text-white;
+    @apply border-villa-accent font-semibold text-villa-accent;
 }
 
 input:focus-visible + .villa-room-choice {
     outline: 2px solid var(--color-villa-accent);
-    outline-offset: 3px;
+    outline-offset: -2px;
 }
 
 .villa-room-calendar {
     grid-column: 1 / -1;
     grid-row: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    input:checked + .villa-room-choice + .villa-room-calendar {
+        animation: villa-enter 220ms ease-out both;
+    }
 }
 
 input:not(:checked) + .villa-room-choice + .villa-room-calendar {

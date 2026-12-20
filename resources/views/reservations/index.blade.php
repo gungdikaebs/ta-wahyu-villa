@@ -26,7 +26,11 @@
                             <p class="mt-1 font-semibold wrap-anywhere text-villa-ink">{{ $reservation->units->pluck('name')->join(', ') ?: 'Kamar belum tercatat' }}</p>
                         </div>
                         <div>
-                            <p class="mb-1.5 text-sm tabular-nums text-villa-ink">{{ $reservation->check_in->format('d/m/Y') }} – {{ $reservation->check_out->format('d/m/Y') }}</p>
+                            <p class="mb-1.5 text-sm tabular-nums text-villa-ink">
+                                <time datetime="{{ $reservation->check_in->toDateString() }}">{{ $reservation->check_in->locale('id')->translatedFormat('d F Y') }}</time>
+                                –
+                                <time datetime="{{ $reservation->check_out->toDateString() }}">{{ $reservation->check_out->locale('id')->translatedFormat('d F Y') }}</time>
+                            </p>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <x-reservation-status :status="$reservation->status" />
                                 <x-payment-status :status="$reservation->payment?->status" />

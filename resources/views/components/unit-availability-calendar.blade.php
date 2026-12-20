@@ -1,25 +1,46 @@
 @props(['unit', 'days', 'monthLabel', 'compact' => false])
 
 @php
+    $today = today(config('app.villa_timezone'))->toDateString();
     $statuses = [
-        'available' => ['✓', 'Tersedia', 'bg-emerald-50 text-emerald-800'],
-        'pending_payment' => ['…', 'Menunggu pembayaran (terkunci)', 'bg-amber-100 text-amber-900'],
-        'occupied' => ['×', 'Terisi', 'bg-red-50 text-red-800'],
-        'past' => ['–', 'Lewat', 'bg-villa-tint text-villa-muted'],
+        'available' => ['Tersedia', 'text-villa-ink hover:bg-villa-tint/70'],
+        'pending_payment' => ['Menunggu pembayaran (terkunci)', 'bg-amber-100/90 text-amber-950'],
+        'occupied' => ['Terisi', 'bg-red-100/80 text-red-900'],
+        'past' => ['Lewat', 'text-villa-muted/45'],
     ];
     $weekdays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    $availableCount = collect($days)->where('status', 'available')->count();
 @endphp
 
-<div @class(['min-w-0', 'rounded-2xl border border-villa-line bg-villa-card p-2.5 sm:p-4' => ! $compact])>
-    <table class="w-full table-fixed border-separate border-spacing-1 text-center text-sm">
-        <caption @class(['sr-only' => $compact, 'px-1 pb-2 text-left text-base font-bold' => ! $compact])>
-            {{ $unit->name }} <span class="sr-only">{{ $monthLabel }}</span>
+<div @class([
+    'min-w-0',
+    'rounded-2xl border border-villa-line bg-villa-card p-5 sm:p-6' => ! $compact,
+])>
+    @if ($compact)
+        <div class="mb-4 flex items-baseline justify-between gap-3 text-[13px]">
+            <span class="text-villa-muted">Ringkasan bulan ini</span>
+            <span class="font-semibold tabular-nums text-villa-ink">
+                {{ $availableCount > 0 ? $availableCount.' malam tersedia' : 'Penuh bulan ini' }}
+            </span>
+        </div>
+    @else
+        <div class="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-villa-line pb-4">
+            <h3 class="text-lg font-semibold tracking-tight text-villa-ink">{{ $unit->name }}</h3>
+            <span class="text-[13px] font-medium tabular-nums text-villa-muted">
+                {{ $availableCount > 0 ? $availableCount.' malam tersedia' : 'Penuh bulan ini' }}
+            </span>
+        </div>
+    @endif
+
+    <table class="w-full table-fixed border-separate border-spacing-1 text-center">
+        <caption class="sr-only">
+            {{ $unit->name }} {{ $monthLabel }}
         </caption>
-        <thead class="text-xs text-villa-muted">
+        <thead>
             <tr>
                 @foreach ($weekdays as $dayName)
-                    <th scope="col" class="pb-2 font-medium">
-                        <span aria-hidden="true">{{ substr($dayName, 0, 3) }}</span>
+                    <th scope="col" class="pb-2 text-[13px] font-medium text-villa-muted">
+                        <span aria-hidden="true">{{ mb_substr($dayName, 0, 3) }}</span>
                         <span class="sr-only">{{ $dayName }}</span>
                     </th>
                 @endforeach
@@ -30,14 +51,29 @@
                 <tr>
                     @foreach ($week as $day)
                         @if ($day === null)
-                            <td></td>
+                            <td class="p-0"></td>
                         @else
-                            @php([$symbol, $label, $colors] = $statuses[$day['status']])
+                            @php
+                                [$label, $cellColors] = $statuses[$day['status']];
+                                $isToday = $day['date'] === $today;
+                            @endphp
                             <td data-date="{{ $day['date'] }}" data-status="{{ $day['status'] }}"
-                                @class([$colors, 'rounded-md', 'h-9' => $compact, 'h-11' => ! $compact])>
-                                <time datetime="{{ $day['date'] }}" class="block text-xs font-semibold">{{ $day['day'] }}</time>
-                                <span aria-hidden="true" class="block text-xs leading-none font-semibold">{{ $symbol }}</span>
-                                <span class="sr-only">{{ $label }}</span>
+                                title="{{ $day['date'] }} — {{ $label }}{{ $isToday ? ' (Hari ini)' : '' }}"
+                                @class([
+                                    $cellColors,
+                                    'rounded-lg align-middle transition-colors',
+                                    'h-10' => $compact,
+                                    'h-11 sm:h-12' => ! $compact,
+                                    'outline-2 -outline-offset-2 outline-villa-accent' => $isToday,
+                                ])>
+                                <time datetime="{{ $day['date'] }}" @class([
+                                    'block text-sm leading-none tabular-nums',
+                                    'font-semibold text-villa-accent' => $isToday,
+                                    'font-medium' => ! $isToday && $day['status'] !== 'past',
+                                    'font-normal' => $day['status'] === 'past',
+                                    'line-through decoration-red-400/80' => $day['status'] === 'occupied',
+                                ])>{{ $day['day'] }}</time>
+                                <span class="sr-only">{{ $label }}{{ $isToday ? ', hari ini' : '' }}</span>
                             </td>
                         @endif
                     @endforeach
