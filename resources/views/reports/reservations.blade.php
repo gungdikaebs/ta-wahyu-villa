@@ -10,7 +10,7 @@
         @include('reports.partials.period', ['reportRoute' => $isAdmin ? 'admin.reports.reservations' : 'owner.reports.reservations'])
         <section aria-label="Ringkasan reservasi" class="rounded-2xl border border-villa-line bg-villa-card p-4 sm:p-6">
             <h2 class="text-lg font-semibold text-villa-ink">Ringkasan reservasi</h2>
-            <p class="mt-1 text-sm text-villa-muted">Reservasi dua kamar dihitung satu kali.</p>
+            <p class="mt-1 text-sm text-villa-muted">Reservasi dengan beberapa kamar dihitung satu kali.</p>
             <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                 @foreach (['total' => 'Total reservasi', 'online' => 'Online', 'offline' => 'Offline', 'pending' => 'Menunggu konfirmasi', 'confirmed' => 'Dikonfirmasi', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan'] as $key => $label)
                     <div class="rounded-xl border border-villa-line p-4">

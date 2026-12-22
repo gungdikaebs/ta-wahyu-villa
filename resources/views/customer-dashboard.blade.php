@@ -64,7 +64,7 @@
                     <span class="text-[13px] font-medium text-villa-muted">Katalog kamar</span>
                     <x-icon name="arrow-right" class="villa-arrow size-4 text-villa-muted group-hover:text-villa-accent" />
                 </div>
-                <p class="mt-3 text-xl font-semibold text-villa-ink">Kamar 1 &amp; Kamar 2</p>
+                <p class="mt-3 text-xl font-semibold text-villa-ink">Kamar villa</p>
                 <p class="mt-2 text-[15px] text-villa-ink/80">Lihat fasilitas, kapasitas, dan tarif malam.</p>
             </a>
         </section>

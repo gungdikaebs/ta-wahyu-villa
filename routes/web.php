@@ -91,7 +91,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/jadwal', AvailabilityController::class)->name('schedule');
         Route::post('/reservasi-offline', OfflineReservationController::class)->name('offline-reservations.store');
         Route::resource('villa-units', VillaUnitController::class)
-            ->only(['index', 'edit', 'update']);
+            ->only(['index', 'create', 'store', 'edit', 'update']);
     });
 
 Route::get('/owner/dashboard', OwnerDashboardController::class)

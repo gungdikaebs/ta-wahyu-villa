@@ -19,7 +19,7 @@
                 </a>
                 <h1 class="mt-2 text-2xl font-bold tracking-tight text-villa-ink sm:text-[1.75rem]">Ajukan Reservasi</h1>
                 <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-villa-muted">
-                    Pilih tanggal menginap dan satu atau dua kamar di Wahyu Villa Canggu.
+                    Pilih tanggal menginap dan satu atau beberapa kamar di Wahyu Villa Canggu.
                 </p>
             </div>
             <a href="{{ route('reservations.index') }}" class="villa-btn-secondary">Reservasi saya</a>
@@ -76,7 +76,7 @@
                     <legend class="px-2 text-lg font-semibold text-villa-ink">Pilih kamar</legend>
                     <p class="mb-4 text-sm leading-relaxed text-villa-muted">
                         Ketersediaan untuk {{ $checkIn }} sampai {{ $checkOut }}{{ $guests !== null ? ', '.$guests.' tamu' : '' }}.
-                        Jika kapasitas satu kamar kurang, Anda dapat memesan dua kamar selama kapasitas total mencukupi.
+                        Jika kapasitas satu kamar kurang, Anda dapat memesan beberapa kamar selama kapasitas total mencukupi.
                     </p>
                     <div class="grid gap-3 sm:grid-cols-2">
                         @forelse ($units as $unit)

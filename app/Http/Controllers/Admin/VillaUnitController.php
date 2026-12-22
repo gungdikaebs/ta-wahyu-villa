@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreVillaUnitRequest;
 use App\Http\Requests\Admin\UpdateVillaUnitRequest;
 use App\Models\VillaUnit;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -19,6 +21,60 @@ class VillaUnitController extends Controller
         return view('admin.villa-units.index', [
             'units' => VillaUnit::query()->orderBy('number')->get(),
         ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.villa-units.create');
+    }
+
+    public function store(StoreVillaUnitRequest $request): RedirectResponse
+    {
+        $details = $request->safe()->only(['name', 'description', 'facilities', 'capacity', 'nightly_rate']);
+        $photoPath = $request->file('photo')?->store('villa-units', 'public');
+
+        if ($photoPath === false) {
+            throw ValidationException::withMessages([
+                'photo' => 'Foto tidak dapat disimpan. Coba unggah kembali.',
+            ]);
+        }
+
+        try {
+            for ($attempt = 0; $attempt < 5; $attempt++) {
+                $number = (int) VillaUnit::query()->max('number') + 1;
+
+                if ($number > 65535) {
+                    throw ValidationException::withMessages([
+                        'name' => 'Nomor kamar sudah mencapai batas maksimum.',
+                    ]);
+                }
+
+                try {
+                    $unit = new VillaUnit($details + ['number' => $number]);
+
+                    if ($photoPath !== null) {
+                        $unit->photo_path = $photoPath;
+                    }
+
+                    $unit->save();
+
+                    return redirect()->route('admin.villa-units.index')
+                        ->with('status', 'Kamar baru berhasil ditambahkan.');
+                } catch (UniqueConstraintViolationException $exception) {
+                    if ($attempt === 4) {
+                        throw $exception;
+                    }
+                }
+            }
+        } catch (Throwable $exception) {
+            if ($photoPath !== null) {
+                Storage::disk('public')->delete($photoPath);
+            }
+
+            throw $exception;
+        }
+
+        throw new \LogicException('Nomor kamar tidak dapat dibuat.');
     }
 
     public function edit(VillaUnit $villaUnit): View

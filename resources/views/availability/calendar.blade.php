@@ -126,7 +126,7 @@
                     @endphp
                     @if ($canBook && (auth()->guest() || auth()->user()->isUser()))
                         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-villa-line pt-4">
-                            <p class="max-w-[54ch] text-sm text-villa-muted">Pilih satu atau dua kamar sesuai kapasitas total. Reservasi dikunci setelah admin menyetujui pengajuan Anda.</p>
+                            <p class="max-w-[54ch] text-sm text-villa-muted">Pilih satu atau beberapa kamar sesuai kapasitas total. Reservasi dikunci setelah admin menyetujui pengajuan Anda.</p>
                             <a href="{{ route('reservations.create', $dates) }}" class="{{ $buttonClass }}">
                                 Ajukan reservasi <x-icon name="arrow-right" class="size-4" />
                             </a>
