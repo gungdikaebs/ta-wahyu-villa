@@ -10,8 +10,11 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CustomerReservationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentNotificationController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\VillaCatalogController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +34,12 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+    Route::post('/notifikasi/{notification}/baca', [NotificationController::class, 'read'])
+        ->whereUuid('notification')->name('notifications.read');
+    Route::post('/notifikasi/{notification}/buka', [NotificationController::class, 'open'])
+        ->whereUuid('notification')->name('notifications.open');
 });
 
 Route::middleware(['auth', 'role:user'])->group(function (): void {
@@ -56,6 +65,8 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function (): void {
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+        Route::get('/laporan/reservasi', [ReportController::class, 'reservations'])->name('reports.reservations');
+        Route::get('/laporan/pembayaran', [ReportController::class, 'payments'])->name('reports.payments');
         Route::get('/pelanggan', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/pelanggan/{customer}', [CustomerController::class, 'show'])
             ->whereNumber('customer')
@@ -83,7 +94,7 @@ Route::middleware(['auth', 'role:admin'])
             ->only(['index', 'edit', 'update']);
     });
 
-Route::view('/owner/dashboard', 'owner.dashboard')
+Route::get('/owner/dashboard', OwnerDashboardController::class)
     ->middleware(['auth', 'role:owner'])
     ->name('owner.dashboard');
 
@@ -94,3 +105,11 @@ Route::get('/owner/pembayaran', [PaymentController::class, 'index'])
 Route::get('/owner/jadwal', AvailabilityController::class)
     ->middleware(['auth', 'role:owner'])
     ->name('owner.schedule');
+
+Route::middleware(['auth', 'role:owner'])
+    ->prefix('owner')
+    ->name('owner.')
+    ->group(function (): void {
+        Route::get('/laporan/reservasi', [ReportController::class, 'reservations'])->name('reports.reservations');
+        Route::get('/laporan/pembayaran', [ReportController::class, 'payments'])->name('reports.payments');
+    });

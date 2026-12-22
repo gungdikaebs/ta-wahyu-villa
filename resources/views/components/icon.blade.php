@@ -17,6 +17,9 @@
             <circle cx="12" cy="8" r="4" fill="currentColor" />
             <path d="M4 21c0-5 3-8 8-8s8 3 8 8Z" fill="currentColor" />
             @break
+        @case('bell')
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20a2 2 0 0 0 4 0" />
+            @break
         @case('mail')
             <rect x="3" y="5" width="18" height="14" rx="2" />
             <path d="m4 7 8 6 8-6" />

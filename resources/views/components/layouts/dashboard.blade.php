@@ -37,6 +37,12 @@
                         'active' => request()->routeIs('admin.reservations.*'),
                     ],
                     [
+                        'label' => 'Laporan',
+                        'href' => route('admin.reports.reservations'),
+                        'icon' => 'clipboard',
+                        'active' => request()->routeIs('admin.reports.*'),
+                    ],
+                    [
                         'label' => 'Pembayaran',
                         'href' => route('admin.payments.index'),
                         'icon' => 'clipboard',
@@ -67,6 +73,12 @@
                         'href' => route('owner.dashboard'),
                         'icon' => 'dashboard',
                         'active' => request()->routeIs('owner.dashboard'),
+                    ],
+                    [
+                        'label' => 'Laporan',
+                        'href' => route('owner.reports.reservations'),
+                        'icon' => 'clipboard',
+                        'active' => request()->routeIs('owner.reports.*'),
                     ],
                     [
                         'label' => 'Pembayaran',
@@ -111,32 +123,7 @@
         ];
     }
 
-    $sidebarGroups = [
-        ...$primaryGroups,
-        [
-            'heading' => 'Situs publik',
-            'items' => [
-                [
-                    'label' => 'Beranda villa',
-                    'href' => route('home'),
-                    'icon' => 'globe',
-                    'active' => false,
-                ],
-                [
-                    'label' => 'Katalog kamar',
-                    'href' => route('villas.index'),
-                    'icon' => 'building',
-                    'active' => false,
-                ],
-                [
-                    'label' => 'Cek ketersediaan',
-                    'href' => route('availability.index'),
-                    'icon' => 'calendar',
-                    'active' => false,
-                ],
-            ],
-        ],
-    ];
+    $sidebarGroups = $primaryGroups;
 @endphp
 
 <!DOCTYPE html>
@@ -242,10 +229,19 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('home') }}" class="villa-btn-secondary hidden sm:inline-flex">
-                        <x-icon name="globe" class="size-4 text-villa-muted" />
-                        <span>Lihat situs</span>
+                    <a href="{{ route('notifications.index') }}" data-unread-count="{{ $unreadCount }}"
+                        aria-label="Notifikasi, {{ $unreadCount }} belum dibaca"
+                        @if (request()->routeIs('notifications.*')) aria-current="page" @endif
+                        class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-villa-line px-3 text-sm font-medium text-villa-ink hover:bg-villa-tint">
+                        <x-icon name="bell" class="size-5 text-villa-muted" />
+                        <span class="rounded-md bg-villa-tint px-1.5 py-0.5 text-xs font-semibold text-villa-accent">{{ $unreadCount }}</span>
                     </a>
+                    <div class="hidden sm:block">
+                        <a href="{{ route('home') }}" class="villa-btn-secondary">
+                            <x-icon name="globe" class="size-4 text-villa-muted" />
+                            <span>Lihat situs</span>
+                        </a>
+                    </div>
 
                     <div class="hidden items-center gap-2.5 border-l border-villa-line pl-3 text-sm md:flex">
                         <span class="font-medium text-villa-ink">{{ $currentUser->name }}</span>

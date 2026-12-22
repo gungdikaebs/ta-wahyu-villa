@@ -3,9 +3,11 @@
 namespace App\Actions;
 
 use App\Enums\ReservationStatus;
+use App\Enums\UserRole;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\PaymentService;
+use App\Services\ReservationNotificationService;
 use App\Services\ReservationQuote;
 use App\Services\VillaAvailability;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +19,7 @@ class UpdateOnlineReservationStatus
         private VillaAvailability $availability,
         private PaymentService $payments,
         private ReservationQuote $quote,
+        private ReservationNotificationService $notifications,
     ) {}
 
     public function handle(Reservation $reservation, ReservationStatus $target, ?User $customer = null): void
@@ -77,6 +80,13 @@ class UpdateOnlineReservationStatus
             }
 
             $current->update(['status' => $target]);
+
+            match ($target) {
+                ReservationStatus::Confirmed => $this->notifications->send($current, 'reservation.confirmed', [UserRole::User, UserRole::Owner], $current->payment()->firstOrFail()),
+                ReservationStatus::Rejected => $this->notifications->send($current, 'reservation.rejected', [UserRole::User]),
+                ReservationStatus::Cancelled => $this->notifications->send($current, 'reservation.cancelled', [UserRole::User, UserRole::Admin, UserRole::Owner]),
+                default => null,
+            };
         });
     }
 }

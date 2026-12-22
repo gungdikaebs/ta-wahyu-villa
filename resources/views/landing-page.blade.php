@@ -12,8 +12,8 @@
                 <h1 id="villa-title" class="villa-serif mt-5 text-[clamp(2.6rem,6.4vw,5.75rem)] leading-[1.04] tracking-[-0.045em] max-sm:text-[11.5vw]">
                     Liburan tenang<br>di <em>Canggu</em>
                 </h1>
-                <p class="mt-5 max-w-[39ch] text-base leading-relaxed text-pretty text-white sm:text-lg">
-                    Pesan satu kamar di Wahyu Villa atau pilih keduanya untuk liburan bersama keluarga.
+                <p class="mt-5 max-w-[42ch] text-base leading-relaxed text-pretty text-white sm:text-lg">
+                    Dua kamar tenang di sudut Tibubeneng. Pesan satu untuk beristirahat berdua, atau ambil keduanya saat berlibur bersama keluarga.
                 </p>
                 <a href="#pilihan-unit" class="group mt-7 inline-flex min-h-12 items-center gap-4 rounded-xl border border-white/85 bg-villa-dark/25 px-6 text-sm font-semibold transition-colors hover:bg-villa-card hover:text-villa-dark">
                     Lihat kamar <x-icon name="arrow-right" class="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
@@ -60,8 +60,8 @@
         <div>
             <p class="villa-eyebrow">Tentang villa</p>
             <h2 id="tentang-title" class="villa-section-title">Wahyu Villa Canggu</h2>
-            <p class="mt-5 max-w-[48ch] text-base leading-relaxed text-pretty text-villa-ink lg:text-lg">
-                Wahyu Villa berada di Jalan Raya Padonan, Tibubeneng. Setelah seharian menjelajahi Canggu dan pantai di sekitarnya, kembali ke villa untuk beristirahat.
+            <p class="mt-5 max-w-[50ch] text-base leading-relaxed text-pretty text-villa-ink lg:text-lg">
+                Berlokasi di Jalan Raya Padonan, Tibubeneng, Wahyu Villa menawarkan dua kamar untuk istirahat yang tenang. Dekat dari suasana pantai Canggu, namun cukup teduh dari hiruk-pikuknya untuk tidur nyenyak setiap malam.
             </p>
             <ul class="mt-6 grid grid-cols-3 gap-2 border-y border-villa-line py-5 text-center text-sm font-medium text-villa-accent lg:flex lg:flex-wrap lg:gap-6">
                 <li class="flex flex-col items-center gap-2 lg:flex-row"><x-icon name="bed" /> 2 kamar</li>
@@ -141,9 +141,9 @@
             <h2 id="destinasi-title" class="villa-section-title">Pantai di sekitar Canggu</h2>
             <div class="mt-7 grid grow gap-6 sm:grid-cols-3 sm:gap-4">
                 @foreach ([
-                    ['Pantai Berawa', 'berawa-preview.jpg', 'Nikmati matahari terbenam dari tepi pantai.'],
-                    ['Pantai Canggu', 'canggu-beach-preview.jpg', 'Saksikan para peselancar menantang ombak.'],
-                    ['Pantai Batu Mejan', 'batu-mejan-preview.jpg', 'Jelajahi pesisir berbatu yang dikenal sebagai Echo Beach.'],
+                    ['Pantai Berawa', 'berawa-preview.jpg', 'Hamparan pasir panjang untuk jalan sore dan menikmati warna senja di cakrawala.'],
+                    ['Pantai Canggu', 'canggu-beach-preview.jpg', 'Suasana pesisir yang hidup dengan ombak yang ramai dinikmati para peselancar.'],
+                    ['Pantai Batu Mejan', 'batu-mejan-preview.jpg', 'Dikenal sebagai Echo Beach, dengan karang gelap dan deburan ombak kuat.'],
                 ] as [$name, $image, $description])
                     <article class="flex flex-col gap-4">
                         <div class="relative aspect-[1.8] grow overflow-hidden rounded-2xl sm:aspect-auto sm:min-h-56">
@@ -165,7 +165,7 @@
         <div class="villa-wrap flex flex-col justify-between gap-6 py-10 sm:flex-row sm:items-center lg:py-14">
             <div>
                 <h2 id="booking-title" class="villa-serif text-3xl tracking-tight text-villa-dark sm:text-4xl">Sudah punya tanggal menginap?</h2>
-                <p class="mt-2 text-base leading-relaxed text-villa-ink">Reservasi Anda terkonfirmasi setelah mendapat persetujuan admin.</p>
+                <p class="mt-2 text-base leading-relaxed text-villa-ink">Periksa tanggal kosong di kedua kamar lalu ajukan reservasi online. Tim kami akan meninjau dan mengonfirmasi jadwal menginap Anda.</p>
             </div>
             <a href="#cek-tanggal" class="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-xl bg-villa-accent px-6 font-semibold text-white transition hover:bg-villa-dark motion-safe:active:scale-[0.98]">
                 <x-icon name="calendar" /> Cek ketersediaan

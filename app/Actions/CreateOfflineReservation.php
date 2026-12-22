@@ -3,14 +3,19 @@
 namespace App\Actions;
 
 use App\Enums\ReservationStatus;
+use App\Enums\UserRole;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Services\ReservationNotificationService;
 use App\Services\VillaAvailability;
 use Illuminate\Support\Facades\DB;
 
 class CreateOfflineReservation
 {
-    public function __construct(private VillaAvailability $availability) {}
+    public function __construct(
+        private VillaAvailability $availability,
+        private ReservationNotificationService $notifications,
+    ) {}
 
     /** @param list<int> $unitIds */
     public function handle(User $admin, string $guestName, string $checkIn, string $checkOut, array $unitIds): void
@@ -29,6 +34,7 @@ class CreateOfflineReservation
             ]);
 
             $reservation->units()->attach($unitIds);
+            $this->notifications->send($reservation, 'reservation.offline_confirmed', [UserRole::Owner]);
         }, attempts: 3);
     }
 }

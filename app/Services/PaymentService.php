@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\PaymentStatus;
 use App\Enums\ReservationStatus;
+use App\Enums\UserRole;
 use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\User;
@@ -18,6 +19,7 @@ class PaymentService
     public function __construct(
         private VillaAvailability $availability,
         private MidtransGateway $gateway,
+        private ReservationNotificationService $notifications,
     ) {}
 
     public function createInvoice(Reservation $reservation): void
@@ -93,6 +95,14 @@ class PaymentService
             return;
         }
 
+        $previousStatus = $payment->status;
+        $wasPaid = $payment->paid_at !== null;
+        $this->cancelPayment($reservation, $payment);
+        $this->notifyPaymentChanges($reservation, $payment, $previousStatus, $wasPaid);
+    }
+
+    private function cancelPayment(Reservation $reservation, Payment $payment): void
+    {
         if ($payment->status === PaymentStatus::Paid) {
             $payment->update(['status' => PaymentStatus::RefundPending]);
 
@@ -441,6 +451,25 @@ class PaymentService
         return (int) $value;
     }
 
+    private function notifyPaymentChanges(Reservation $reservation, Payment $payment, PaymentStatus $previousStatus, bool $wasPaid): void
+    {
+        $roles = [UserRole::User, UserRole::Admin, UserRole::Owner];
+
+        if (! $wasPaid && $payment->paid_at !== null && in_array($payment->status, [PaymentStatus::Paid, PaymentStatus::RefundPending, PaymentStatus::Refunded], true)) {
+            $this->notifications->send($reservation, 'payment.paid', $roles, $payment);
+        }
+
+        if ($previousStatus !== $payment->status) {
+            if ($payment->status === PaymentStatus::RefundPending) {
+                $this->notifications->send($reservation, 'payment.refund_pending', $roles);
+            }
+
+            if ($payment->status === PaymentStatus::Refunded && $payment->refunded_at !== null) {
+                $this->notifications->send($reservation, 'payment.refunded', $roles);
+            }
+        }
+    }
+
     private function locked(Reservation $reservation, Closure $operation): mixed
     {
         $roomIds = $reservation->units()->pluck('villa_units.id')->map(fn ($id): int => (int) $id)->all();
@@ -456,7 +485,22 @@ class PaymentService
 
             $payment->setRelation('reservation', $current);
 
-            return $operation($current, $payment);
+            $previousStatus = $payment->status;
+            $wasPaid = $payment->paid_at !== null;
+            $previousReservationStatus = $current->status;
+            $result = $operation($current, $payment);
+
+            $this->notifyPaymentChanges($current, $payment, $previousStatus, $wasPaid);
+
+            if ($previousReservationStatus === ReservationStatus::Confirmed
+                && $current->status === ReservationStatus::Cancelled
+                && $payment->status === PaymentStatus::Expired
+                && $payment->paid_at === null) {
+                $this->notifications->send($current, 'payment.expired', [UserRole::User, UserRole::Admin]);
+                $this->notifications->send($current, 'reservation.cancelled', [UserRole::Owner]);
+            }
+
+            return $result;
         });
     }
 }
