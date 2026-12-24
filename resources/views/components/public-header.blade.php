@@ -10,68 +10,70 @@
 
 <header class="sticky top-0 z-30 border-b border-villa-line bg-villa-card text-villa-dark">
     <div
-        class="villa-wrap flex min-h-16 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:py-0">
+        class="villa-wrap flex min-h-16 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-3 lg:py-0">
         <a href="{{ route('home') }}"
             class="villa-serif inline-flex min-h-11 w-fit items-center text-[1.35rem] leading-tight font-bold tracking-tight sm:text-[1.65rem]">
             Wahyu Villa Canggu
         </a>
 
-        <nav data-villa-navigation aria-label="Navigasi utama"
-            class="hidden min-h-16 items-stretch gap-6 text-sm font-semibold lg:flex xl:gap-8">
+        <nav data-villa-navigation aria-label="{{ __('Navigasi utama') }}"
+            class="hidden min-h-16 items-stretch gap-3 text-sm font-semibold lg:flex xl:gap-6">
             @foreach ($navigation as $item)
                 <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
                     class="relative inline-flex items-center whitespace-nowrap text-villa-ink transition-colors after:absolute after:inset-x-0 after:bottom-2.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-villa-accent after:transition-transform hover:text-villa-accent hover:after:scale-x-100 aria-[current]:text-villa-accent aria-[current]:after:scale-x-100 motion-reduce:after:transition-none">
-                    {{ $item['label'] }}
+                    {{ __($item['label']) }}
                 </a>
             @endforeach
         </nav>
 
         <div class="hidden items-center justify-end gap-2.5 text-sm font-semibold lg:flex">
+            <x-language-switch />
             @auth
                 <a href="{{ route(auth()->user()->role->dashboardRouteName()) }}"
                     class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-villa-accent px-4 text-white transition-colors hover:bg-villa-dark">
-                    <x-icon name="guest" class="size-4" /> Dashboard
+                    <x-icon name="guest" class="size-4" /> {{ __('Dashboard') }}
                 </a>
             @else
                 <a href="{{ route('login') }}"
                     class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-villa-accent px-4 text-villa-accent transition-colors hover:bg-villa-tint">
-                    <x-icon name="guest" class="size-4" /> Login
+                    <x-icon name="guest" class="size-4" /> {{ __('Login') }}
                 </a>
                 <a href="{{ route('register') }}"
                     class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-villa-accent px-4 text-white transition-colors hover:bg-villa-dark">
-                    <x-icon name="mail" class="size-4" /> Registrasi
+                    <x-icon name="mail" class="size-4" /> {{ __('Registrasi') }}
                 </a>
             @endauth
         </div>
 
         <details data-villa-menu class="group lg:hidden">
-            <summary aria-label="Menu navigasi"
+            <summary aria-label="{{ __('Menu navigasi') }}"
                 class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-villa-line px-3 text-sm font-semibold text-villa-accent [&::-webkit-details-marker]:hidden">
                 <x-icon name="menu" class="size-5 group-open:hidden" />
                 <x-icon name="close" class="hidden size-5 group-open:block" />
 
             </summary>
             <div class="absolute inset-x-0 top-full border-b border-villa-line bg-villa-card px-5 py-5 shadow-lg">
-                <nav data-villa-navigation aria-label="Navigasi seluler"
+                <nav data-villa-navigation aria-label="{{ __('Navigasi seluler') }}"
                     class="mx-auto grid max-w-[75rem] gap-1 text-sm font-semibold">
                     @foreach ($navigation as $item)
                         <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
                             class="flex min-h-11 items-center rounded-lg px-3 hover:bg-villa-tint aria-[current]:bg-villa-tint aria-[current]:text-villa-accent">
-                            {{ $item['label'] }}
+                            {{ __($item['label']) }}
                         </a>
                     @endforeach
-                    <div class="mt-2 flex flex-wrap gap-2 border-t border-villa-line pt-3">
+                    <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-villa-line pt-3">
                         @auth
                             <a href="{{ route(auth()->user()->role->dashboardRouteName()) }}"
-                                class="inline-flex min-h-11 items-center rounded-lg bg-villa-accent px-4 text-white">Dashboard</a>
+                                class="inline-flex min-h-11 items-center rounded-lg bg-villa-accent px-4 text-white">{{ __('Dashboard') }}</a>
                         @else
                             <a href="{{ route('login') }}"
                                 class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-villa-accent px-4 text-villa-accent"><x-icon
-                                    name="guest" class="size-4" /> Login</a>
+                                    name="guest" class="size-4" /> {{ __('Login') }}</a>
                             <a href="{{ route('register') }}"
                                 class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-villa-accent px-4 text-white"><x-icon
-                                    name="mail" class="size-4" /> Registrasi</a>
+                                    name="mail" class="size-4" /> {{ __('Registrasi') }}</a>
                         @endauth
+                        <x-language-switch />
                     </div>
                 </nav>
             </div>

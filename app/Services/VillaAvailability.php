@@ -26,7 +26,7 @@ class VillaAvailability
             $room = VillaUnit::query()->lockForUpdate()->find($roomId);
 
             if ($room === null) {
-                throw ValidationException::withMessages(['unit_ids' => 'Kamar yang dipilih tidak ditemukan.']);
+                throw ValidationException::withMessages(['unit_ids' => __('Kamar yang dipilih tidak ditemukan.')]);
             }
 
             $rooms->push($room);
@@ -49,7 +49,7 @@ class VillaAvailability
 
         if ($conflict !== null) {
             throw ValidationException::withMessages([
-                'unit_ids' => 'Setidaknya satu kamar yang dipilih sudah terisi pada tanggal tersebut.',
+                'unit_ids' => __('Setidaknya satu kamar yang dipilih sudah terisi pada tanggal tersebut.'),
             ]);
         }
     }
@@ -62,11 +62,11 @@ class VillaAvailability
         }
 
         if ($rooms->contains(fn (VillaUnit $room): bool => $room->capacity === null)) {
-            throw ValidationException::withMessages(['guests' => 'Kapasitas salah satu kamar belum diatur.']);
+            throw ValidationException::withMessages(['guests' => __('Kapasitas salah satu kamar belum diatur.')]);
         }
 
         if ($rooms->sum('capacity') < $guests) {
-            throw ValidationException::withMessages(['guests' => 'Kapasitas kamar yang dipilih tidak mencukupi jumlah tamu.']);
+            throw ValidationException::withMessages(['guests' => __('Kapasitas kamar yang dipilih tidak mencukupi jumlah tamu.')]);
         }
     }
 

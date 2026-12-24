@@ -18,7 +18,7 @@
                 @if ($summary) width="582" height="291" @endif
                 loading="lazy">
             @if ($summary && ! $photoUrl)
-                <span class="absolute right-3 bottom-3 rounded-md bg-villa-dark/75 px-2 py-1 text-xs text-white">Ilustrasi kamar</span>
+                <span class="absolute right-3 bottom-3 rounded-md bg-villa-dark/75 px-2 py-1 text-xs text-white">{{ __('Ilustrasi kamar') }}</span>
             @endif
         </div>
     @endif
@@ -31,7 +31,7 @@
         @endif
 
         @if ($unit->capacity !== null)
-            <p class="text-sm text-villa-muted">Kapasitas {{ $unit->capacity }} tamu</p>
+            <p class="text-sm text-villa-muted">{{ __('Kapasitas') }} {{ $unit->capacity }} {{ __('tamu') }}</p>
         @endif
 
         @if ($summary && $unit->facilities)
@@ -42,16 +42,16 @@
             @if ($unit->nightly_rate !== null)
                 <p class="text-sm text-villa-muted">
                     <span class="text-xl font-bold text-villa-accent">Rp{{ number_format($unit->nightly_rate, 0, ',', '.') }}</span>
-                    / malam
+                    {{ __('/ malam') }}
                 </p>
             @else
-                <p class="text-sm text-villa-muted">Tarif belum tersedia</p>
+                <p class="text-sm text-villa-muted">{{ __('Tarif belum tersedia') }}</p>
             @endif
 
             @if ($summary)
-                <a href="{{ route('villas.index') }}#unit-{{ $unit->id }}" aria-label="Lihat detail {{ $unit->name }}"
+                <a href="{{ route('villas.index') }}#unit-{{ $unit->id }}" aria-label="{{ __('Lihat detail') }} {{ $unit->name }}"
                     class="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-villa-accent px-5 text-sm font-semibold text-white transition hover:bg-villa-dark motion-safe:active:scale-[0.98]">
-                    Lihat detail <x-icon name="arrow-right" />
+                    {{ __('Lihat detail') }} <x-icon name="arrow-right" />
                 </a>
             @endif
         </div>
@@ -63,7 +63,7 @@
 
             @if ($unit->facilities)
                 <div class="w-full border-t border-villa-line pt-3">
-                    <h3 class="text-sm font-semibold">Fasilitas</h3>
+                    <h3 class="text-sm font-semibold">{{ __('Fasilitas') }}</h3>
                     <p class="mt-1 leading-relaxed whitespace-pre-line text-villa-muted">{{ $unit->facilities }}</p>
                 </div>
             @endif

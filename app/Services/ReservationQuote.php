@@ -20,11 +20,11 @@ class ReservationQuote
             $rate = $room->nightly_rate;
 
             if ($rate === null || $rate <= 0) {
-                throw ValidationException::withMessages(['unit_ids' => 'Tarif kamar belum ditetapkan. Hubungi admin villa.']);
+                throw ValidationException::withMessages(['unit_ids' => __('Tarif kamar belum ditetapkan. Hubungi admin villa.')]);
             }
 
             if ($nights <= 0 || $rate > intdiv(2147483647 - $total, $nights)) {
-                throw ValidationException::withMessages(['unit_ids' => 'Total tagihan melebihi batas nominal pembayaran.']);
+                throw ValidationException::withMessages(['unit_ids' => __('Total tagihan melebihi batas nominal pembayaran.')]);
             }
 
             $total += $rate * $nights;
@@ -32,7 +32,7 @@ class ReservationQuote
         }
 
         if ($total <= 0) {
-            throw ValidationException::withMessages(['unit_ids' => 'Tidak ada nominal tagihan yang valid.']);
+            throw ValidationException::withMessages(['unit_ids' => __('Tidak ada nominal tagihan yang valid.')]);
         }
 
         $reservation->units()->sync($rates);

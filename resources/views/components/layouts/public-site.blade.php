@@ -1,7 +1,7 @@
 @props(['title'])
 
 <!DOCTYPE html>
-<html lang="id" data-type="place">
+<html lang="{{ app()->getLocale() }}" data-type="place">
 
 <head>
     <meta charset="utf-8">
@@ -11,13 +11,13 @@
     <meta name="page-kind" content="place">
     <meta name="theme-color" content="#f8f2e9">
     <x-favicon />
-    <title>{{ $title }}</title>
+    <title>{{ __($title) }}</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body class="villa-site flex min-h-screen flex-col bg-villa-cream text-villa-ink antialiased">
-    <a href="#konten-utama" class="villa-skip-link">Lewati navigasi</a>
+    <a href="#konten-utama" class="villa-skip-link">{{ __('Lewati navigasi') }}</a>
     <x-public-header />
 
     <main id="konten-utama" class="grow">

@@ -136,13 +136,13 @@
     <meta name="theme-color" content="#ffffff">
     <x-favicon />
 
-    <title>{{ $pageTitle }} — {{ config('app.name', 'Wahyu Villa Canggu') }}</title>
+    <title>{{ __($pageTitle) }} — {{ config('app.name', 'Wahyu Villa Canggu') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body class="villa-site villa-dashboard min-h-screen bg-villa-cream text-villa-ink antialiased">
-    <a href="#dashboard-main" class="villa-skip-link">Lewati ke konten utama</a>
+    <a href="#dashboard-main" class="villa-skip-link">{{ __('Lewati ke konten utama') }}</a>
 
     <div data-dashboard-backdrop class="fixed inset-0 z-30 hidden bg-black/35 lg:hidden"></div>
 
@@ -156,21 +156,21 @@
                 </span>
                 <span class="flex flex-col leading-tight">
                     <span class="text-[15px] font-semibold tracking-tight text-villa-ink">Wahyu Villa</span>
-                    <span class="text-[13px] font-medium text-villa-muted">{{ $panelSubtitle }}</span>
+                    <span class="text-[13px] font-medium text-villa-muted">{{ __($panelSubtitle) }}</span>
                 </span>
             </a>
 
-            <button type="button" data-dashboard-close aria-label="Tutup menu navigasi"
+            <button type="button" data-dashboard-close aria-label="{{ __('Tutup menu navigasi') }}"
                 class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-villa-muted transition hover:bg-villa-tint hover:text-villa-ink lg:hidden">
                 <x-icon name="close" class="size-5" />
             </button>
         </div>
 
-        <nav aria-label="Navigasi dashboard" class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+        <nav aria-label="{{ __('Navigasi dashboard') }}" class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
             @foreach ($sidebarGroups as $group)
                 <div>
                     <p class="px-3 text-[13px] font-medium text-villa-muted">
-                        {{ $group['heading'] }}
+                        {{ __($group['heading']) }}
                     </p>
                     <ul class="mt-2 space-y-1">
                         @foreach ($group['items'] as $item)
@@ -179,7 +179,7 @@
                                     class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] transition-colors {{ $item['active'] ? 'bg-villa-tint font-semibold text-villa-accent' : 'font-medium text-villa-ink/80 hover:bg-villa-tint/70 hover:text-villa-ink' }}">
                                     <x-icon :name="$item['icon']"
                                         class="size-4.5 shrink-0 {{ $item['active'] ? 'text-villa-accent' : 'text-villa-muted' }}" />
-                                    <span class="truncate">{{ $item['label'] }}</span>
+                                    <span class="truncate">{{ __($item['label']) }}</span>
                                 </a>
                             </li>
                         @endforeach
@@ -204,7 +204,7 @@
                 @csrf
                 <button type="submit" class="villa-btn-secondary w-full">
                     <x-icon name="logout" class="size-4 text-villa-muted" />
-                    <span>Keluar akun</span>
+                    <span>{{ __('Keluar akun') }}</span>
                 </button>
             </form>
         </div>
@@ -216,21 +216,24 @@
             <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
                 <div class="flex min-w-0 items-center gap-3">
                     <button type="button" data-dashboard-open aria-controls="dashboard-sidebar" aria-expanded="false"
-                        aria-label="Buka menu navigasi"
+                        aria-label="{{ __('Buka menu navigasi') }}"
                         class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-villa-line bg-villa-card text-villa-ink transition hover:bg-villa-tint lg:hidden">
                         <x-icon name="menu" class="size-5" />
                     </button>
 
                     <div class="flex min-w-0 items-center gap-2 text-sm">
-                        <span class="hidden font-medium text-villa-muted sm:inline">{{ $panelSubtitle }}</span>
+                        <span class="hidden font-medium text-villa-muted sm:inline">{{ __($panelSubtitle) }}</span>
                         <span aria-hidden="true" class="hidden text-villa-line sm:inline">/</span>
-                        <span class="truncate font-semibold text-villa-ink">{{ $pageTitle }}</span>
+                        <span class="truncate font-semibold text-villa-ink">{{ __($pageTitle) }}</span>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1 sm:gap-3">
+                    @if ($currentUser->isUser())
+                        <x-language-switch />
+                    @endif
                     <a href="{{ route('notifications.index') }}" data-unread-count="{{ $unreadCount }}"
-                        aria-label="Notifikasi, {{ $unreadCount }} belum dibaca"
+                        aria-label="{{ __('Notifikasi') }}, {{ $unreadCount }} {{ __('belum dibaca') }}"
                         @if (request()->routeIs('notifications.*')) aria-current="page" @endif
                         class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-villa-line px-3 text-sm font-medium text-villa-ink hover:bg-villa-tint">
                         <x-icon name="bell" class="size-5 text-villa-muted" />
@@ -239,14 +242,14 @@
                     <div class="hidden sm:block">
                         <a href="{{ route('home') }}" class="villa-btn-secondary">
                             <x-icon name="globe" class="size-4 text-villa-muted" />
-                            <span>Lihat situs</span>
+                            <span>{{ __('Lihat situs') }}</span>
                         </a>
                     </div>
 
                     <div class="hidden items-center gap-2.5 border-l border-villa-line pl-3 text-sm md:flex">
                         <span class="font-medium text-villa-ink">{{ $currentUser->name }}</span>
                         <span class="rounded-md bg-villa-tint px-2.5 py-1 text-[13px] font-medium text-villa-accent">
-                            {{ $currentUser->role->label() }}
+                            {{ __($currentUser->role->label()) }}
                         </span>
                     </div>
                 </div>

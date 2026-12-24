@@ -21,14 +21,14 @@ class StayDatesRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'check_in.required' => 'Pilih tanggal check-in.',
-            'check_in.date_format' => 'Tanggal check-in tidak valid.',
-            'check_in.after_or_equal' => 'Tanggal check-in tidak boleh sebelum hari ini di Bali.',
-            'check_in.before' => 'Tanggal check-in melampaui batas kalender.',
-            'check_out.required' => 'Pilih tanggal check-out.',
-            'check_out.date_format' => 'Tanggal check-out tidak valid.',
-            'check_out.after' => 'Tanggal check-out harus setelah tanggal check-in.',
-            'check_out.before' => 'Tanggal check-out melampaui batas kalender.',
+            'check_in.required' => __('Pilih tanggal check-in.'),
+            'check_in.date_format' => __('Tanggal check-in tidak valid.'),
+            'check_in.after_or_equal' => __('Tanggal check-in tidak boleh sebelum hari ini di Bali.'),
+            'check_in.before' => __('Tanggal check-in melampaui batas kalender.'),
+            'check_out.required' => __('Pilih tanggal check-out.'),
+            'check_out.date_format' => __('Tanggal check-out tidak valid.'),
+            'check_out.after' => __('Tanggal check-out harus setelah tanggal check-in.'),
+            'check_out.before' => __('Tanggal check-out melampaui batas kalender.'),
         ];
     }
 }

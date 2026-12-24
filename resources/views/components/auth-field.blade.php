@@ -3,7 +3,7 @@
 @php($invalid = $errors->has($name))
 
 <div>
-    <label for="{{ $name }}" class="mb-1.5 block text-sm font-semibold text-villa-ink">{{ $label }}</label>
+    <label for="{{ $name }}" class="mb-2 block text-sm font-medium text-villa-ink">{{ __($label) }}</label>
 
     <input
         id="{{ $name }}"
@@ -15,8 +15,8 @@
             aria-describedby="{{ $name }}-error"
         @endif
         {{ $attributes->class([
-            'block min-h-12 w-full rounded-lg border bg-villa-card px-3.5 py-2 text-base text-villa-ink focus:border-villa-accent',
-            'border-[#9b836f]' => ! $invalid,
+            'block min-h-12 w-full rounded-lg border bg-white px-4 py-2.5 text-base text-villa-ink transition-colors focus:border-villa-accent',
+            'border-villa-line hover:border-villa-accent/55' => ! $invalid,
             'border-rose-700' => $invalid,
         ]) }}
     >

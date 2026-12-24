@@ -12,3 +12,11 @@ test('the application returns a successful response', function () {
         ->and(filesize(public_path('favicon.ico')))->toBeGreaterThan(0)
         ->and(filesize(public_path('apple-touch-icon.png')))->toBeGreaterThan(0);
 });
+
+test('missing pages render the custom 404 view', function () {
+    $this->get('/halaman-yang-tidak-ada')
+        ->assertNotFound()
+        ->assertSee('Halaman tidak ditemukan')
+        ->assertSee(route('home'))
+        ->assertSee(route('availability.index'));
+});

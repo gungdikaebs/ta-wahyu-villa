@@ -18,16 +18,16 @@
 ])>
     @if ($compact)
         <div class="mb-4 flex items-baseline justify-between gap-3 text-[13px]">
-            <span class="text-villa-muted">Ringkasan bulan ini</span>
+            <span class="text-villa-muted">{{ __('Ringkasan bulan ini') }}</span>
             <span class="font-semibold tabular-nums text-villa-ink">
-                {{ $availableCount > 0 ? $availableCount.' malam tersedia' : 'Penuh bulan ini' }}
+                {{ $availableCount > 0 ? $availableCount.__(' malam tersedia') : __('Penuh bulan ini') }}
             </span>
         </div>
     @else
         <div class="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-villa-line pb-4">
             <h3 class="text-lg font-semibold tracking-tight text-villa-ink">{{ $unit->name }}</h3>
             <span class="text-[13px] font-medium tabular-nums text-villa-muted">
-                {{ $availableCount > 0 ? $availableCount.' malam tersedia' : 'Penuh bulan ini' }}
+                {{ $availableCount > 0 ? $availableCount.__(' malam tersedia') : __('Penuh bulan ini') }}
             </span>
         </div>
     @endif
@@ -40,8 +40,8 @@
             <tr>
                 @foreach ($weekdays as $dayName)
                     <th scope="col" class="pb-2 text-[13px] font-medium text-villa-muted">
-                        <span aria-hidden="true">{{ mb_substr($dayName, 0, 3) }}</span>
-                        <span class="sr-only">{{ $dayName }}</span>
+                        <span aria-hidden="true">{{ mb_substr(__($dayName), 0, 3) }}</span>
+                        <span class="sr-only">{{ __($dayName) }}</span>
                     </th>
                 @endforeach
             </tr>
@@ -58,7 +58,7 @@
                                 $isToday = $day['date'] === $today;
                             @endphp
                             <td data-date="{{ $day['date'] }}" data-status="{{ $day['status'] }}"
-                                title="{{ $day['date'] }} — {{ $label }}{{ $isToday ? ' (Hari ini)' : '' }}"
+                                title="{{ $day['date'] }} — {{ __($label) }}{{ $isToday ? __(' (Hari ini)') : '' }}"
                                 @class([
                                     $cellColors,
                                     'rounded-lg align-middle transition-colors',
@@ -73,7 +73,7 @@
                                     'font-normal' => $day['status'] === 'past',
                                     'line-through decoration-red-400/80' => $day['status'] === 'occupied',
                                 ])>{{ $day['day'] }}</time>
-                                <span class="sr-only">{{ $label }}{{ $isToday ? ', hari ini' : '' }}</span>
+                                <span class="sr-only">{{ __($label) }}{{ $isToday ? __(', hari ini') : '' }}</span>
                             </td>
                         @endif
                     @endforeach

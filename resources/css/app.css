@@ -273,6 +273,14 @@ html:has(.villa-site) {
         animation-delay: 80ms;
     }
 
+    .villa-site [data-enter='late'] {
+        animation-delay: 160ms;
+    }
+
+    .villa-site .villa-float {
+        animation: villa-float 4.5s ease-in-out infinite;
+    }
+
     @keyframes villa-enter {
         from {
             opacity: 0;
@@ -282,6 +290,17 @@ html:has(.villa-site) {
         to {
             opacity: 1;
             transform: translateY(0);
+        }
+    }
+
+    @keyframes villa-float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-6px);
         }
     }
 }

@@ -1,6 +1,6 @@
 <section id="reservasi-offline" aria-labelledby="judul-reservasi-offline" class="flex scroll-mt-6 flex-col gap-4">
     @if (session('status'))
-        <p role="status" class="rounded-lg bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('status') }}</p>
+        <p role="status" class="rounded-lg bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ __(session('status')) }}</p>
     @endif
 
     <div>
@@ -15,14 +15,14 @@
             class="grid gap-4 rounded-2xl border border-villa-line bg-villa-card p-4 sm:p-5 lg:grid-cols-2">
             @csrf
             <div>
-                <label for="guest-name" class="mb-1.5 block text-sm font-semibold">Nama tamu</label>
+                <label for="guest-name" class="mb-1.5 block text-sm font-semibold">{{ __('Nama tamu') }}</label>
                 <input id="guest-name" name="guest_name" required maxlength="120" value="{{ old('guest_name') }}"
                     class="{{ $inputClass }}"
                     @error('guest_name') aria-invalid="true" aria-describedby="guest-name-error" @enderror>
-                @error('guest_name') <p id="guest-name-error" class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                @error('guest_name') <p id="guest-name-error" class="mt-1 text-sm text-red-700">{{ __($message) }}</p> @enderror
             </div>
             <fieldset @if ($errors->has('unit_ids') || $errors->has('unit_ids.*')) aria-describedby="offline-units-error" @endif>
-                <legend class="mb-1.5 text-sm font-semibold">Kamar yang dipesan</legend>
+                <legend class="mb-1.5 text-sm font-semibold">{{ __('Kamar yang dipesan') }}</legend>
                 <div class="flex flex-wrap gap-2">
                     @foreach ($units as $unit)
                         <label class="flex min-h-11 items-center gap-2 rounded-lg border border-villa-line px-3 text-sm">
@@ -41,14 +41,14 @@
                 <input id="offline-check-in" name="check_in" type="date" min="{{ $today }}" required
                     value="{{ old('check_in') }}" class="{{ $inputClass }}"
                     @error('check_in') aria-invalid="true" aria-describedby="offline-check-in-error" @enderror>
-                @error('check_in') <p id="offline-check-in-error" class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                @error('check_in') <p id="offline-check-in-error" class="mt-1 text-sm text-red-700">{{ __($message) }}</p> @enderror
             </div>
             <div>
                 <label for="offline-check-out" class="mb-1.5 block text-sm font-semibold">Check-out</label>
                 <input id="offline-check-out" name="check_out" type="date" min="{{ $today }}" required
                     value="{{ old('check_out') }}" class="{{ $inputClass }}"
                     @error('check_out') aria-invalid="true" aria-describedby="offline-check-out-error" @enderror>
-                @error('check_out') <p id="offline-check-out-error" class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                @error('check_out') <p id="offline-check-out-error" class="mt-1 text-sm text-red-700">{{ __($message) }}</p> @enderror
             </div>
             <div class="lg:col-span-2">
                 <button type="submit" class="{{ $buttonClass }} w-full sm:w-auto">Simpan reservasi</button>

@@ -27,7 +27,7 @@ class CreateOnlineReservation
             $rooms = $this->availability->lockRooms($unitIds);
 
             if ($checkIn < today(config('app.villa_timezone'))->toDateString()) {
-                throw ValidationException::withMessages(['check_in' => 'Tanggal check-in tidak boleh sebelum hari ini di Bali.']);
+                throw ValidationException::withMessages(['check_in' => __('Tanggal check-in tidak boleh sebelum hari ini di Bali.')]);
             }
 
             $this->availability->ensureCapacity($rooms, $guests);

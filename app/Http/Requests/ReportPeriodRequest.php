@@ -23,9 +23,9 @@ class ReportPeriodRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'start_date.*' => 'Tanggal awal harus diisi dengan tanggal yang valid.',
-            'end_date.after_or_equal' => 'Tanggal akhir harus sama dengan atau setelah tanggal awal.',
-            'end_date.*' => 'Tanggal akhir harus diisi dengan tanggal yang valid.',
+            'start_date.*' => __('Tanggal awal harus diisi dengan tanggal yang valid.'),
+            'end_date.after_or_equal' => __('Tanggal akhir harus sama dengan atau setelah tanggal awal.'),
+            'end_date.*' => __('Tanggal akhir harus diisi dengan tanggal yang valid.'),
         ];
     }
 

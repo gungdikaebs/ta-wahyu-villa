@@ -18,6 +18,13 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\VillaCatalogController;
 use Illuminate\Support\Facades\Route;
 
+Route::post('/bahasa', function (\Illuminate\Http\Request $request) {
+    $language = $request->validate(['language' => ['required', 'string', 'in:id,en']]);
+    $request->session()->put('language', $language['language']);
+
+    return back(303);
+})->name('language.update');
+
 Route::get('/', VillaCatalogController::class)->name('home');
 Route::get('/unit-villa', VillaCatalogController::class)->name('villas.index');
 Route::get('/ketersediaan', AvailabilityController::class)->name('availability.index');

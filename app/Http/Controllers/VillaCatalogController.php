@@ -28,7 +28,7 @@ class VillaCatalogController extends Controller
 
         return view('landing-page', [
             'units' => $units,
-            'monthLabel' => $month->locale('id')->translatedFormat('F Y'),
+            'monthLabel' => $month->locale(app()->getLocale())->translatedFormat('F Y'),
             'calendar' => $availability->calendar($month, $units, $reservations, false),
         ]);
     }

@@ -7,5 +7,5 @@
     'bg-red-100 text-red-900' => $status === \App\Enums\ReservationStatus::Rejected,
     'bg-stone-100 text-stone-700' => $status === \App\Enums\ReservationStatus::Cancelled,
 ])>
-    {{ $status->label() }}
+    {{ __($status->label()) }}
 </span>

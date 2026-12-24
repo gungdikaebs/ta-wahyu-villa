@@ -18,7 +18,7 @@ class AvailabilityController extends Controller
         $checkIn = $staff ? null : $request->validated('check_in');
         $checkOut = $staff ? null : $request->validated('check_out');
         $monthKey = $request->validated('month') ?? substr($checkIn ?? $today->toDateString(), 0, 7);
-        $month = Carbon::parse($monthKey.'-01', $today->timezone)->locale('id');
+        $month = Carbon::parse($monthKey.'-01', $today->timezone)->locale(app()->getLocale());
         $guests = $staff ? null : $request->validated('guests');
         $units = VillaUnit::query()->orderBy('number')->get(['id', 'name', 'capacity', 'nightly_rate']);
         $nextMonth = $month->copy()->addMonth();

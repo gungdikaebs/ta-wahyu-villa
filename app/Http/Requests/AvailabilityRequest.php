@@ -22,8 +22,8 @@ class AvailabilityRequest extends StayDatesRequest
     public function messages(): array
     {
         return parent::messages() + [
-            'month.*' => 'Bulan kalender tidak valid.',
-            'guests.*' => 'Jumlah tamu harus berupa angka antara 1 dan 20.',
+            'month.*' => __('Bulan kalender tidak valid.'),
+            'guests.*' => __('Jumlah tamu harus berupa angka antara 1 dan 20.'),
         ];
     }
 

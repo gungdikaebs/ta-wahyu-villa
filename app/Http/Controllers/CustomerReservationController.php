@@ -84,7 +84,7 @@ class CustomerReservationController extends Controller
         try {
             $update->handle($reservation, ReservationStatus::Cancelled, $request->user());
         } catch (MidtransException) {
-            throw ValidationException::withMessages(['status' => 'Pembatalan belum dapat diverifikasi oleh Midtrans. Silakan coba lagi.']);
+            throw ValidationException::withMessages(['status' => __('Pembatalan belum dapat diverifikasi oleh Midtrans. Silakan coba lagi.')]);
         }
 
         return redirect()->route('reservations.show', $reservation)

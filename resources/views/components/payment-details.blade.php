@@ -8,7 +8,7 @@
 
 <section aria-labelledby="payment-heading" class="max-w-3xl rounded-2xl border border-villa-line bg-villa-card">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-villa-line px-4 py-4 sm:px-6">
-        <h2 id="payment-heading" class="text-lg font-semibold text-villa-ink">Pembayaran</h2>
+        <h2 id="payment-heading" class="text-lg font-semibold text-villa-ink">{{ __('Pembayaran') }}</h2>
         @if ($reservation->source === 'online')
             <x-payment-status :status="$payment?->status" />
         @else
@@ -17,16 +17,16 @@
     </div>
 
     @if ($reservation->source !== 'online')
-        <p class="p-4 text-sm text-villa-muted sm:p-6">Pembayaran reservasi offline dicatat di luar Midtrans.</p>
+        <p class="p-4 text-sm text-villa-muted sm:p-6">{{ __('Pembayaran reservasi offline dicatat di luar Midtrans.') }}</p>
     @else
         <div class="p-4 sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <p class="text-sm font-medium text-villa-muted">Total tagihan</p>
+                    <p class="text-sm font-medium text-villa-muted">{{ __('Total tagihan') }}</p>
                     @if ($amount !== null)
                         <p class="mt-1 text-3xl font-bold tracking-tight tabular-nums text-villa-ink">Rp {{ number_format($amount, 0, ',', '.') }}</p>
                     @else
-                        <p class="mt-1 font-semibold text-villa-ink">Belum tersedia</p>
+                        <p class="mt-1 font-semibold text-villa-ink">{{ __('Belum tersedia') }}</p>
                     @endif
                 </div>
                 <p class="rounded-md bg-villa-tint px-3 py-2 text-xs font-semibold text-villa-accent">Midtrans Sandbox</p>
@@ -35,37 +35,37 @@
             @if ($payment)
                 <dl class="mt-5 grid gap-x-6 gap-y-4 border-t border-villa-line pt-4 text-sm sm:grid-cols-2">
                     <div class="min-w-0">
-                        <dt class="font-medium text-villa-muted">ID transaksi</dt>
+                        <dt class="font-medium text-villa-muted">{{ __('ID transaksi') }}</dt>
                         <dd class="mt-1 wrap-anywhere font-medium text-villa-ink">{{ $payment->order_id }}</dd>
                     </div>
                     <div>
-                        <dt class="font-medium text-villa-muted">Metode pembayaran</dt>
+                        <dt class="font-medium text-villa-muted">{{ __('Metode pembayaran') }}</dt>
                         <dd class="mt-1 text-villa-ink">{{ $payment->payment_type ? strtoupper(str_replace('_', ' ', $payment->payment_type)) : 'Belum dipilih' }}</dd>
                     </div>
                     <div>
-                        <dt class="font-medium text-villa-muted">Batas pembayaran (WITA)</dt>
+                        <dt class="font-medium text-villa-muted">{{ __('Batas pembayaran (WITA)') }}</dt>
                         <dd class="mt-1 font-medium text-villa-ink">
-                            <time datetime="{{ $payment->expires_at->toIso8601String() }}">{{ $payment->expires_at->setTimezone($timezone)->locale('id')->translatedFormat('d F Y, H:i') }}</time>
+                            <time datetime="{{ $payment->expires_at->toIso8601String() }}">{{ $payment->expires_at->setTimezone($timezone)->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }}</time>
                         </dd>
                     </div>
                     @if ($payment->paid_at)
                         <div>
-                            <dt class="font-medium text-villa-muted">Waktu bayar / verifikasi (WITA)</dt>
-                            <dd class="mt-1 text-villa-ink">{{ $payment->paid_at->setTimezone($timezone)->locale('id')->translatedFormat('d F Y, H:i') }}</dd>
+                            <dt class="font-medium text-villa-muted">{{ __('Waktu bayar / verifikasi (WITA)') }}</dt>
+                            <dd class="mt-1 text-villa-ink">{{ $payment->paid_at->setTimezone($timezone)->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }}</dd>
                         </div>
                     @endif
                     @if ($payment->refunded_at)
                         <div>
-                            <dt class="font-medium text-villa-muted">Waktu refund (WITA)</dt>
-                            <dd class="mt-1 text-villa-ink">{{ $payment->refunded_at->setTimezone($timezone)->locale('id')->translatedFormat('d F Y, H:i') }}</dd>
+                            <dt class="font-medium text-villa-muted">{{ __('Waktu refund (WITA)') }}</dt>
+                            <dd class="mt-1 text-villa-ink">{{ $payment->refunded_at->setTimezone($timezone)->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }}</dd>
                         </div>
                         <div>
-                            <dt class="font-medium text-villa-muted">Metode refund</dt>
+                            <dt class="font-medium text-villa-muted">{{ __('Metode refund') }}</dt>
                             <dd class="mt-1 text-villa-ink">{{ ucfirst($payment->refund_method ?? 'Midtrans') }}</dd>
                         </div>
                         @if ($admin && $payment->refund_reference)
                             <div class="min-w-0 sm:col-span-2">
-                                <dt class="font-medium text-villa-muted">Referensi refund</dt>
+                                <dt class="font-medium text-villa-muted">{{ __('Referensi refund') }}</dt>
                                 <dd class="mt-1 wrap-anywhere text-villa-ink">{{ $payment->refund_reference }}</dd>
                             </div>
                         @endif
@@ -77,28 +77,28 @@
                         @switch($payment->status->value)
                             @case('unpaid')
                             @case('pending')
-                                Selesaikan pembayaran sebelum batas waktu agar kamar tetap dialokasikan. Gunakan simulator Midtrans Sandbox.
+                                {{ __('Selesaikan pembayaran sebelum batas waktu agar kamar tetap dialokasikan. Gunakan simulator Midtrans Sandbox.') }}
                                 @break
                             @case('failed')
-                                Pembayaran belum berhasil. Anda dapat mencoba kembali selama waktu pembayaran belum berakhir.
+                                {{ __('Pembayaran belum berhasil. Anda dapat mencoba kembali selama waktu pembayaran belum berakhir.') }}
                                 @break
                             @case('paid')
-                                Pembayaran lunas telah terverifikasi oleh sistem.
+                                {{ __('Pembayaran lunas telah terverifikasi oleh sistem.') }}
                                 @break
                             @case('expired')
-                                Batas pembayaran telah berakhir.
+                                {{ __('Batas pembayaran telah berakhir.') }}
                                 @break
                             @case('cancelled')
-                                Transaksi pembayaran telah dibatalkan.
+                                {{ __('Transaksi pembayaran telah dibatalkan.') }}
                                 @break
                             @case('refund_pending')
-                                Pengembalian penuh sebesar Rp {{ number_format($payment->amount, 0, ',', '.') }} sedang menunggu penanganan admin.
+                                {{ __('Pengembalian penuh sebesar Rp') }} {{ number_format($payment->amount, 0, ',', '.') }} {{ __('sedang menunggu penanganan admin.') }}
                                 @break
                             @case('refunded')
-                                Pengembalian dana penuh telah tercatat.
+                                {{ __('Pengembalian dana penuh telah tercatat.') }}
                                 @break
                             @case('review')
-                                Status transaksi perlu diperiksa kembali. Hubungi admin untuk bantuan.
+                                {{ __('Status transaksi perlu diperiksa kembali. Hubungi admin untuk bantuan.') }}
                                 @break
                         @endswitch
                     </p>
@@ -108,7 +108,7 @@
                             <form method="POST" action="{{ route('reservations.payments.checkout', $reservation) }}">
                                 @csrf
                                 <button type="submit" class="villa-btn-primary">
-                                    {{ $payment->status->value === 'failed' ? 'Coba bayar lagi' : 'Bayar sekarang' }}
+                                    {{ $payment->status->value === 'failed' ? __('Coba bayar lagi') : __('Bayar sekarang') }}
                                     <x-icon name="arrow-right" class="size-4" />
                                 </button>
                             </form>
@@ -116,7 +116,7 @@
                         @if ($payment->status->value !== 'refunded' && ($payment->snap_token !== null || $payment->transaction_id !== null || $payment->status->canPay() || $payment->status->value === 'refund_pending'))
                             <form method="POST" action="{{ $admin ? route('admin.payments.refresh', $payment) : route('reservations.payments.refresh', $reservation) }}">
                                 @csrf
-                                <button type="submit" class="villa-btn-secondary">Perbarui status pembayaran</button>
+                                <button type="submit" class="villa-btn-secondary">{{ __('Perbarui status pembayaran') }}</button>
                             </form>
                         @endif
                     </div>
@@ -155,11 +155,11 @@
                     </section>
                 @endif
             @elseif ($reservation->status->value === 'pending')
-                <p class="mt-4 text-sm leading-relaxed text-villa-muted">Tagihan diterbitkan ketika admin menyetujui reservasi. Batas pembayaran 2 jam dimulai saat persetujuan.</p>
+                <p class="mt-4 text-sm leading-relaxed text-villa-muted">{{ __('Tagihan diterbitkan ketika admin menyetujui reservasi. Batas pembayaran 2 jam dimulai saat persetujuan.') }}</p>
             @elseif ($reservation->status->value === 'confirmed')
-                <p class="mt-4 text-sm leading-relaxed text-villa-muted">Rincian pembayaran belum tersedia untuk reservasi ini. Hubungi admin villa untuk bantuan.</p>
+                <p class="mt-4 text-sm leading-relaxed text-villa-muted">{{ __('Rincian pembayaran belum tersedia untuk reservasi ini. Hubungi admin villa untuk bantuan.') }}</p>
             @else
-                <p class="mt-4 text-sm text-villa-muted">Tidak ada pembayaran Midtrans untuk reservasi ini.</p>
+                <p class="mt-4 text-sm text-villa-muted">{{ __('Tidak ada pembayaran Midtrans untuk reservasi ini.') }}</p>
             @endif
         </div>
     @endif

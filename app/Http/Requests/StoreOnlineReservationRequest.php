@@ -23,10 +23,10 @@ class StoreOnlineReservationRequest extends StayDatesRequest
     public function messages(): array
     {
         return parent::messages() + [
-            'unit_ids.required' => 'Pilih minimal satu kamar.',
-            'unit_ids.*.distinct' => 'Setiap kamar hanya boleh dipilih sekali.',
-            'unit_ids.*.exists' => 'Kamar yang dipilih tidak ditemukan.',
-            'guests.*' => 'Jumlah tamu harus berupa angka antara 1 dan 20.',
+            'unit_ids.required' => __('Pilih minimal satu kamar.'),
+            'unit_ids.*.distinct' => __('Setiap kamar hanya boleh dipilih sekali.'),
+            'unit_ids.*.exists' => __('Kamar yang dipilih tidak ditemukan.'),
+            'guests.*' => __('Jumlah tamu harus berupa angka antara 1 dan 20.'),
         ];
     }
 }
