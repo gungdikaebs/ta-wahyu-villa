@@ -19,9 +19,7 @@ class ReservationNotificationService
         [$title, $message] = match ($type) {
             'review.invited' => ['Bagaimana pengalaman menginap Anda?', 'Beri nilai dan tulis ulasan publik melalui detail reservasi.'],
             'review.feedback' => ['Masukan pribadi diterima', 'Tamu mengirim masukan pribadi untuk pengelola villa.'],
-            'review.submitted' => ['Ulasan dan masukan', 'Kiriman tamu tersedia untuk ditinjau.'],
-            'review.approved' => ['Ulasan diterbitkan', 'Ulasan Anda sudah tampil di beranda.'],
-            'review.rejected' => ['Ulasan perlu revisi', 'Lihat alasan dari admin dan perbarui ulasan Anda.'],
+            'review.published' => ['Ulasan baru diterbitkan', 'Tamu membagikan pengalaman menginapnya.'],
             'reservation.submitted' => ['Pengajuan reservasi', 'Pengajuan reservasi telah diterima.'],
             'reservation.confirmed' => ['Reservasi disetujui', 'Reservasi telah disetujui. Silakan selesaikan pembayaran sebelum batas waktu.'],
             'reservation.rejected' => ['Reservasi ditolak', 'Pengajuan reservasi telah ditolak.'],

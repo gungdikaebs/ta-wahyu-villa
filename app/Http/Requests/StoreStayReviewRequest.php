@@ -13,8 +13,17 @@ class StoreStayReviewRequest extends FormRequest
 
     public function rules(): array
     {
+        if ($this->boolean('publish_existing')) {
+            return [
+                'publish_existing' => ['required', 'accepted'],
+                'rating' => ['missing'],
+                'comment' => ['missing'],
+                'private_feedback' => ['missing'],
+            ];
+        }
+
         return [
-            'revision' => ['sometimes', 'integer', 'min:1'],
+            'publish_existing' => ['sometimes', 'boolean'],
             'rating' => ['nullable', 'required_with:comment', 'integer', 'between:1,5'],
             'comment' => ['nullable', 'required_with:rating', 'required_without:private_feedback', 'string', 'max:1500'],
             'private_feedback' => ['nullable', 'string', 'max:3000'],

@@ -79,7 +79,6 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function (): void {
         Route::get('/ulasan', [StayReviewController::class, 'index'])->name('reviews.index');
-        Route::patch('/ulasan/{review}', [StayReviewController::class, 'moderate'])->whereNumber('review')->name('reviews.moderate');
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
         Route::get('/laporan/reservasi', [ReportController::class, 'reservations'])->name('reports.reservations');
         Route::get('/laporan/pembayaran', [ReportController::class, 'payments'])->name('reports.payments');

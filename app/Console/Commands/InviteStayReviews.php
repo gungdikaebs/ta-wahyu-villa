@@ -11,7 +11,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 #[Signature('app:invite-stay-reviews')]
-#[Description('Kirim undangan ulasan setelah hari check-out di Bali')]
+#[Description('Kirim undangan ulasan sejak tanggal check-in di Bali')]
 class InviteStayReviews extends Command
 {
     public function handle(ReservationNotificationService $notifications): int

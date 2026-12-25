@@ -8,11 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StayReview extends Model
 {
+    public const PUBLIC_STATUSES = ['approved', 'published'];
+
     protected $hidden = ['private_feedback', 'reason', 'moderated_by'];
 
     protected function casts(): array
     {
-        return ['revision' => 'integer', 'rating' => 'integer', 'moderated_at' => 'immutable_datetime'];
+        return ['published_at' => 'immutable_datetime', 'rating' => 'integer', 'moderated_at' => 'immutable_datetime'];
     }
 
     public function reservation(): BelongsTo
@@ -22,15 +24,19 @@ class StayReview extends Model
 
     public static function published(): Builder
     {
-        return static::query()->where('stay_reviews.status', 'approved');
+        return static::query()->whereIn('stay_reviews.status', self::PUBLIC_STATUSES);
+    }
+
+    public function isUnpublishedLegacy(): bool
+    {
+        return in_array($this->status, ['pending', 'rejected'], true);
     }
 
     public function label(): string
     {
         return match ($this->status) {
-            'pending' => 'Menunggu moderasi',
-            'approved' => 'Diterbitkan',
-            'rejected' => 'Perlu revisi',
+            'pending', 'rejected' => 'Belum diterbitkan',
+            'approved', 'published' => 'Diterbitkan',
             'private' => 'Masukan pribadi diterima',
         };
     }

@@ -75,7 +75,6 @@ class CustomerReservationController extends Controller
         return view('reservations.show', [
             'reservation' => $reservation->load(['units:id,name', 'payment', 'stayReview']),
             'canFeedback' => Reservation::openForFeedback()->whereKey($reservation->id)->exists(),
-            'canReview' => Reservation::reviewableToday()->whereKey($reservation->id)->exists(),
         ]);
     }
 

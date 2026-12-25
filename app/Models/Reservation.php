@@ -66,15 +66,9 @@ class Reservation extends Model
             ->whereHas('payment', fn (Builder $query) => $query->where('status', PaymentStatus::Paid->value));
     }
 
-    public static function reviewableToday(): Builder
-    {
-        return static::openForFeedback()
-            ->where('check_out', '<', today(config('app.villa_timezone'))->toDateString());
-    }
-
     public static function awaitingPublicReview(): Builder
     {
-        return static::reviewableToday()
+        return static::openForFeedback()
             ->whereDoesntHave('stayReview', fn (Builder $query) => $query->whereNotNull('rating'));
     }
 

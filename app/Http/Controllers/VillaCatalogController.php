@@ -32,7 +32,7 @@ class VillaCatalogController extends Controller
         $summary = StayReview::published()->selectRaw('count(*) as total, avg(rating) as average')->first();
         $reviews = StayReview::published()
             ->join('reservations', 'reservations.id', '=', 'stay_reviews.reservation_id')
-            ->orderByDesc('stay_reviews.moderated_at')->orderByDesc('stay_reviews.id')
+            ->orderByDesc('stay_reviews.published_at')->orderByDesc('stay_reviews.id')
             ->limit(3)->get(['rating', 'comment', 'guest_name', 'check_in'])
             ->map(function (StayReview $review): array {
                 $parts = preg_split('/\s+/u', trim($review->guest_name), -1, PREG_SPLIT_NO_EMPTY);
