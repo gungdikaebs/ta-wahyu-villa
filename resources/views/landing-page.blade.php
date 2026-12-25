@@ -160,29 +160,46 @@
 
         <section id="destinasi" aria-labelledby="destinasi-title" class="flex min-w-0 flex-col">
             <p class="villa-eyebrow">{{ __('Destinasi wisata') }}</p>
-            <h2 id="destinasi-title" class="villa-section-title">{{ __('Pantai di sekitar Canggu') }}</h2>
-            <div class="mt-7 grid grow gap-6 sm:grid-cols-3 sm:gap-4">
-                @foreach ([
-                        ['Pantai Berawa', 'berawa-preview.jpg', 'Hamparan pasir panjang untuk jalan sore dan menikmati warna senja di cakrawala.'],
-                        ['Pantai Canggu', 'canggu-beach-preview.jpg', 'Suasana pesisir yang hidup dengan ombak yang ramai dinikmati para peselancar.'],
-                        ['Pantai Batu Mejan', 'batu-mejan-preview.jpg', 'Dikenal sebagai Echo Beach, dengan karang gelap dan deburan ombak kuat.'],
-                    ] as [$name, $image, $description])
-                    <article class="flex flex-col gap-4">
-                        <div class="relative aspect-[1.8] grow overflow-hidden rounded-2xl sm:aspect-auto sm:min-h-56">
-                            <img src="{{ asset('images/' . $image) }}" alt="Ilustrasi {{ __($name) }}" width="724" height="724"
-                                loading="lazy"
-                                class="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:scale-[1.03]">
-                        </div>
-                        <div class="sm:min-h-28">
-                            <h3 class="villa-serif text-xl leading-tight font-bold text-villa-dark">{{ __($name) }}</h3>
-                            <p class="mt-2 text-sm leading-relaxed text-villa-muted">{{ __($description) }}</p>
-                        </div>
-                    </article>
-                @endforeach
+            <div class="flex flex-wrap items-baseline justify-between gap-3">
+                <h2 id="destinasi-title" class="villa-section-title">{{ __('Sekitar villa') }}</h2>
+                <a href="{{ route('destinations.index') }}" class="villa-link min-h-11 text-sm font-semibold text-villa-accent">
+                    {{ __('Lihat semua') }} <x-icon name="arrow-right" class="size-4" />
+                </a>
             </div>
-            <p class="mt-3 text-xs text-villa-muted">{{ __('Foto pantai merupakan ilustrasi.') }}</p>
+            <div class="mt-7 grid gap-6 sm:grid-cols-3 sm:gap-4">
+                @forelse ($destinations as $destination)
+                    <x-destination-card :destination="$destination" />
+                @empty
+                    <p class="col-span-full text-villa-muted">{{ __('Belum ada destinasi untuk ditampilkan.') }}</p>
+                @endforelse
+            </div>
         </section>
     </div>
+
+    @if ($reviews->isNotEmpty())
+        <section aria-labelledby="reviews-title" class="border-t border-villa-line bg-villa-card">
+            <div class="villa-wrap py-12 lg:py-16">
+                <div class="flex flex-wrap items-baseline justify-between gap-4">
+                    <h2 id="reviews-title" class="villa-section-title">{{ __('Pengalaman tamu') }}</h2>
+                    <p class="font-semibold text-villa-accent">
+                        <span aria-hidden="true">★</span> {{ number_format($reviewSummary->average, 1, app()->getLocale() === 'id' ? ',' : '.', '') }}/5
+                        · {{ $reviewSummary->total }} {{ __('ulasan') }}
+                    </p>
+                </div>
+                <div class="mt-7 grid gap-7 md:grid-cols-3">
+                    @foreach ($reviews as $review)
+                        <figure class="min-w-0 border-t border-villa-line pt-5 wrap-anywhere">
+                            <div class="text-villa-accent" aria-label="{{ $review['rating'] }}/5">
+                                <span aria-hidden="true">{{ str_repeat('★', $review['rating']) }}{{ str_repeat('☆', 5 - $review['rating']) }}</span>
+                            </div>
+                            <blockquote class="mt-3 whitespace-pre-line leading-relaxed text-villa-ink">{{ $review['comment'] }}</blockquote>
+                            <figcaption class="mt-4 text-sm text-villa-muted"><strong class="text-villa-dark">{{ $review['author'] }}</strong> · {{ $review['month'] }}</figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
     <section aria-labelledby="booking-title" class="bg-villa-tint">
         <div class="villa-wrap flex flex-col justify-between gap-6 py-10 sm:flex-row sm:items-center lg:py-14">

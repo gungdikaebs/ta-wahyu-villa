@@ -51,6 +51,10 @@ class NotificationController extends Controller
         $reservationId = filter_var($data['reservation_id'] ?? null, FILTER_VALIDATE_INT);
         $category = $data['category'] ?? null;
 
+        if ($category === 'review' && ($user->isAdmin() || $user->isOwner())) {
+            return redirect()->route($user->isAdmin() ? 'admin.reviews.index' : 'owner.reviews.index', ['reservation' => $reservationId]);
+        }
+
         if ($user->isOwner()) {
             if ($category === 'payment') {
                 return redirect()->route('owner.payments.index');

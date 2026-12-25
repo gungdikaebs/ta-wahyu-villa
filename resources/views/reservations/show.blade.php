@@ -7,6 +7,7 @@
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-villa-ink sm:text-[1.75rem]">{{ __('Reservasi') }} #{{ $reservation->id }}</h1>
         </header>
 
+
         @if (session('status'))
             <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ __(session('status')) }}</p>
         @endif
@@ -19,6 +20,10 @@
                     @endforeach
                 </ul>
             </div>
+        @endif
+
+        @if ($reservation->stayReview || $canFeedback)
+            @include('reservations.stay-review', ['review' => $reservation->stayReview])
         @endif
 
         <section aria-labelledby="status-heading" class="max-w-3xl rounded-2xl border border-villa-line bg-villa-card p-4 sm:p-6">

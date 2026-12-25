@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentStatus;
 use App\Enums\ReservationStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\ReservationFactory;
@@ -50,6 +51,31 @@ class Reservation extends Model
     public function belongsToCustomer(User $customer): bool
     {
         return $this->source === 'online' && (int) $this->created_by === $customer->getKey();
+    }
+
+    public function stayReview(): HasOne
+    {
+        return $this->hasOne(StayReview::class);
+    }
+
+    public static function openForFeedback(): Builder
+    {
+        return static::query()->where('source', 'online')
+            ->where('status', ReservationStatus::Confirmed->value)
+            ->where('check_in', '<=', today(config('app.villa_timezone'))->toDateString())
+            ->whereHas('payment', fn (Builder $query) => $query->where('status', PaymentStatus::Paid->value));
+    }
+
+    public static function reviewableToday(): Builder
+    {
+        return static::openForFeedback()
+            ->where('check_out', '<', today(config('app.villa_timezone'))->toDateString());
+    }
+
+    public static function awaitingPublicReview(): Builder
+    {
+        return static::reviewableToday()
+            ->whereDoesntHave('stayReview', fn (Builder $query) => $query->whereNotNull('rating'));
     }
 
     public function customerCancellationDeadline(): CarbonImmutable

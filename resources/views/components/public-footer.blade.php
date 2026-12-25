@@ -13,7 +13,7 @@
             <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center hover:underline">{{ __('Beranda') }}</a>
             <a href="{{ route('home') }}#tentang-villa" class="inline-flex min-h-11 items-center hover:underline">{{ __('Tentang villa') }}</a>
             <a href="{{ route('villas.index') }}" class="inline-flex min-h-11 items-center hover:underline">{{ __('Kamar') }}</a>
-            <a href="{{ route('home') }}#destinasi" class="inline-flex min-h-11 items-center hover:underline">{{ __('Destinasi wisata') }}</a>
+            <a href="{{ route('destinations.index') }}" class="inline-flex min-h-11 items-center hover:underline">{{ __('Destinasi wisata') }}</a>
             <a href="{{ route('availability.index') }}" class="inline-flex min-h-11 items-center hover:underline">{{ __('Kalender') }}</a>
         </nav>
     </div>

@@ -15,7 +15,13 @@ class ReservationNotificationService
     /** @param list<UserRole> $roles */
     public function send(Reservation $reservation, string $event, array $roles, ?Payment $payment = null): void
     {
-        [$title, $message] = match ($event) {
+        $type = explode(':', $event, 2)[0];
+        [$title, $message] = match ($type) {
+            'review.invited' => ['Bagaimana pengalaman menginap Anda?', 'Beri nilai dan tulis ulasan publik melalui detail reservasi.'],
+            'review.feedback' => ['Masukan pribadi diterima', 'Tamu mengirim masukan pribadi untuk pengelola villa.'],
+            'review.submitted' => ['Ulasan dan masukan', 'Kiriman tamu tersedia untuk ditinjau.'],
+            'review.approved' => ['Ulasan diterbitkan', 'Ulasan Anda sudah tampil di beranda.'],
+            'review.rejected' => ['Ulasan perlu revisi', 'Lihat alasan dari admin dan perbarui ulasan Anda.'],
             'reservation.submitted' => ['Pengajuan reservasi', 'Pengajuan reservasi telah diterima.'],
             'reservation.confirmed' => ['Reservasi disetujui', 'Reservasi telah disetujui. Silakan selesaikan pembayaran sebelum batas waktu.'],
             'reservation.rejected' => ['Reservasi ditolak', 'Pengajuan reservasi telah ditolak.'],
@@ -47,7 +53,7 @@ class ReservationNotificationService
             'title' => $title,
             'message' => $message,
             'reservation_id' => (int) $reservation->getKey(),
-            'category' => str_starts_with($event, 'payment.') ? 'payment' : 'reservation',
+            'category' => str_starts_with($type, 'review.') ? 'review' : (str_starts_with($type, 'payment.') ? 'payment' : 'reservation'),
             'check_in' => $reservation->check_in->toDateString(),
         ];
 
@@ -66,7 +72,7 @@ class ReservationNotificationService
             $id = Uuid::uuid5(Uuid::NAMESPACE_URL, 'villa:reservation:'.$reservation->id.':'.$event.':user:'.$recipient->id)->toString();
 
             $recipient->notifications()->firstOrCreate(['id' => $id], [
-                'type' => $event,
+                'type' => $type,
                 'data' => $recipientData,
             ]);
         }

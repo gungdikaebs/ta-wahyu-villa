@@ -31,10 +31,22 @@
                         'active' => request()->routeIs('admin.villa-units.*'),
                     ],
                     [
+                        'label' => 'Destinasi wisata',
+                        'href' => route('admin.destinations.index'),
+                        'icon' => 'pin',
+                        'active' => request()->routeIs('admin.destinations.*'),
+                    ],
+                    [
                         'label' => 'Kelola reservasi',
                         'href' => route('admin.reservations.index'),
                         'icon' => 'clipboard',
                         'active' => request()->routeIs('admin.reservations.*'),
+                    ],
+                    [
+                        'label' => 'Ulasan dan masukan',
+                        'href' => route('admin.reviews.index'),
+                        'icon' => 'clipboard',
+                        'active' => request()->routeIs('admin.reviews.*'),
                     ],
                     [
                         'label' => 'Laporan',
@@ -73,6 +85,12 @@
                         'href' => route('owner.dashboard'),
                         'icon' => 'dashboard',
                         'active' => request()->routeIs('owner.dashboard'),
+                    ],
+                    [
+                        'label' => 'Ulasan dan masukan',
+                        'href' => route('owner.reviews.index'),
+                        'icon' => 'clipboard',
+                        'active' => request()->routeIs('owner.reviews.*'),
                     ],
                     [
                         'label' => 'Laporan',

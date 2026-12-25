@@ -11,3 +11,8 @@ Artisan::command('inspire', function () {
 Schedule::command('app:reconcile-payments')
     ->everyMinute()
     ->withoutOverlapping(10);
+
+Schedule::command('app:invite-stay-reviews')
+    ->hourly()
+    ->timezone(config('app.villa_timezone'))
+    ->withoutOverlapping(30);

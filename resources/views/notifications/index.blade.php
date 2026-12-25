@@ -51,7 +51,11 @@
                                 <form method="POST" action="{{ route('notifications.open', $notification->id) }}">
                                     @csrf
                                     <button type="submit" class="villa-btn-secondary">
-                                        {{ auth()->user()->isOwner() ? (($notification->data['category'] ?? null) === 'payment' ? 'Lihat pembayaran' : 'Lihat jadwal') : __('Lihat reservasi') }}
+                                        @if (($notification->data['category'] ?? null) === 'review')
+                                            {{ auth()->user()->isUser() ? ($notification->type === 'review.invited' ? __('Beri ulasan') : __('Lihat reservasi')) : 'Lihat ulasan dan masukan' }}
+                                        @else
+                                            {{ auth()->user()->isOwner() ? (($notification->data['category'] ?? null) === 'payment' ? 'Lihat pembayaran' : 'Lihat jadwal') : __('Lihat reservasi') }}
+                                        @endif
                                     </button>
                                 </form>
                                 @unless ($notification->read_at)

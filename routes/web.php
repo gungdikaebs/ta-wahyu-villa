@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
 use App\Http\Controllers\Admin\OfflineReservationController;
 use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\VillaUnitController;
@@ -10,15 +11,18 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CustomerReservationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DestinationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentNotificationController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StayReviewController;
 use App\Http\Controllers\VillaCatalogController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/bahasa', function (\Illuminate\Http\Request $request) {
+Route::post('/bahasa', function (Request $request) {
     $language = $request->validate(['language' => ['required', 'string', 'in:id,en']]);
     $request->session()->put('language', $language['language']);
 
@@ -26,6 +30,7 @@ Route::post('/bahasa', function (\Illuminate\Http\Request $request) {
 })->name('language.update');
 
 Route::get('/', VillaCatalogController::class)->name('home');
+Route::get('/destinasi', DestinationController::class)->name('destinations.index');
 Route::get('/unit-villa', VillaCatalogController::class)->name('villas.index');
 Route::get('/ketersediaan', AvailabilityController::class)->name('availability.index');
 Route::post('/midtrans/notifications', PaymentNotificationController::class)->name('midtrans.notifications');
@@ -50,6 +55,8 @@ Route::middleware('auth')->group(function (): void {
 });
 
 Route::middleware(['auth', 'role:user'])->group(function (): void {
+    Route::post('/reservasi-saya/{reservation}/ulasan', [StayReviewController::class, 'store'])
+        ->whereNumber('reservation')->name('reservations.reviews.store');
     Route::get('/reservasi-saya', [CustomerReservationController::class, 'index'])->name('reservations.index');
     Route::get('/reservasi-saya/buat', [CustomerReservationController::class, 'create'])->name('reservations.create');
     Route::post('/reservasi-saya', [CustomerReservationController::class, 'store'])->name('reservations.store');
@@ -71,6 +78,8 @@ Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function (): void {
+        Route::get('/ulasan', [StayReviewController::class, 'index'])->name('reviews.index');
+        Route::patch('/ulasan/{review}', [StayReviewController::class, 'moderate'])->whereNumber('review')->name('reviews.moderate');
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
         Route::get('/laporan/reservasi', [ReportController::class, 'reservations'])->name('reports.reservations');
         Route::get('/laporan/pembayaran', [ReportController::class, 'payments'])->name('reports.payments');
@@ -97,6 +106,7 @@ Route::middleware(['auth', 'role:admin'])
             ->name('payments.refund.manual');
         Route::get('/jadwal', AvailabilityController::class)->name('schedule');
         Route::post('/reservasi-offline', OfflineReservationController::class)->name('offline-reservations.store');
+        Route::resource('destinations', AdminDestinationController::class)->only(['index', 'create', 'store', 'edit', 'update']);
         Route::resource('villa-units', VillaUnitController::class)
             ->only(['index', 'create', 'store', 'edit', 'update']);
     });
@@ -117,6 +127,7 @@ Route::middleware(['auth', 'role:owner'])
     ->prefix('owner')
     ->name('owner.')
     ->group(function (): void {
+        Route::get('/ulasan', [StayReviewController::class, 'index'])->name('reviews.index');
         Route::get('/laporan/reservasi', [ReportController::class, 'reservations'])->name('reports.reservations');
         Route::get('/laporan/pembayaran', [ReportController::class, 'payments'])->name('reports.payments');
     });

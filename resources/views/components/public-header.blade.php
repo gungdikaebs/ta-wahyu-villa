@@ -3,7 +3,7 @@
         ['label' => 'Beranda', 'url' => route('home'), 'active' => request()->routeIs('home')],
         ['label' => 'Villa', 'url' => route('home') . '#tentang-villa', 'active' => false],
         ['label' => 'Kamar', 'url' => route('villas.index'), 'active' => request()->routeIs('villas.index')],
-        ['label' => 'Destinasi Wisata', 'url' => route('home') . '#destinasi', 'active' => false],
+        ['label' => 'Destinasi Wisata', 'url' => route('destinations.index'), 'active' => request()->routeIs('destinations.index')],
         ['label' => 'Kalender', 'url' => route('availability.index'), 'active' => request()->routeIs('availability.index')],
     ];
 @endphp
