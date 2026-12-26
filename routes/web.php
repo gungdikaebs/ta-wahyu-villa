@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
 use App\Http\Controllers\Admin\OfflineReservationController;
 use App\Http\Controllers\Admin\ReservationController;
+use App\Http\Controllers\Admin\RoomBlockController;
 use App\Http\Controllers\Admin\VillaUnitController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentNotificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StayReviewController;
 use App\Http\Controllers\VillaCatalogController;
@@ -49,6 +51,10 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profil/kata-sandi', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::delete('/profil/foto', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.readAll');
     Route::post('/notifikasi/{notification}/baca', [NotificationController::class, 'read'])
@@ -107,6 +113,10 @@ Route::middleware(['auth', 'role:admin'])
             ->whereNumber('payment')
             ->name('payments.refund.manual');
         Route::get('/jadwal', AvailabilityController::class)->name('schedule');
+        Route::post('/blok-kamar', [RoomBlockController::class, 'store'])->name('room-blocks.store');
+        Route::delete('/blok-kamar/{block}', [RoomBlockController::class, 'destroy'])->whereNumber('block')->name('room-blocks.destroy');
+        Route::patch('/reservasi-offline/{reservation}', [OfflineReservationController::class, 'update'])->whereNumber('reservation')->name('offline-reservations.update');
+        Route::post('/reservasi-offline/{reservation}/batalkan', [OfflineReservationController::class, 'cancel'])->whereNumber('reservation')->name('offline-reservations.cancel');
         Route::post('/reservasi-offline', OfflineReservationController::class)->name('offline-reservations.store');
         Route::resource('destinations', AdminDestinationController::class)->only(['index', 'create', 'store', 'edit', 'update']);
         Route::resource('villa-units', VillaUnitController::class)

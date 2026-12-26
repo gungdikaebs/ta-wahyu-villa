@@ -96,6 +96,18 @@ Tanggal menginap, batas pembatalan, ulasan, dan periode laporan mengikuti **WITA
 
 **Reservasi offline.** Admin membuka **Jadwal**, memilih tanggal dan kamar, lalu mencatat nama tamu. Reservasi offline yang berhasil disimpan langsung menutup kalender untuk periode tersebut. Laporan reservasi mencakup pemesanan offline. Nominal pembayaran offline belum dicatat dalam laporan pembayaran.
 
+### Blok kamar untuk perbaikan
+
+Di **Jadwal Villa → Blok tanggal perbaikan**, admin memilih kamar, tanggal mulai, tanggal tersedia kembali, dan alasan. Contohnya, mulai 10 Januari dan tersedia kembali 12 Januari menutup malam tanggal 10 dan 11. Tanggal 12 bisa dipesan jika kosong. Sistem menolak periode yang bertabrakan dengan reservasi terkonfirmasi atau blok lain.
+
+Admin dan pemilik melihat status **Perbaikan**. Tamu melihat kamar terisi. Hanya admin yang dapat membaca alasannya. Jika pekerjaan selesai lebih cepat, pilih **Buka blokir**, centang konfirmasi, lalu pilih **Konfirmasi buka blokir**. Blok perbaikan dicatat terpisah dari reservasi dan pendapatan.
+
+### Koreksi reservasi offline
+
+Buka **Kelola reservasi → Offline → Detail reservasi → Koreksi reservasi offline**. Admin bisa mengubah nama tamu, tanggal, dan kamar hingga akhir hari check-in WITA. Jika pilihan baru bentrok, seluruh jadwal sebelumnya tetap berlaku. Jika halaman sudah kedaluwarsa karena admin lain menyimpan perubahan, muat ulang detailnya.
+
+Untuk salah input, gunakan **Batalkan reservasi offline** dan centang konfirmasi. Pembatalan melepas kamar dan menyimpan catatan reservasi dengan status Dibatalkan. Pemilik menerima notifikasi ketika admin menyimpan perubahan atau pembatalan.
+
 ## Pembayaran Midtrans Sandbox
 
 Integrasi saat ini memakai **Midtrans Snap Redirect Sandbox**. Gunakan kredensial dari merchant dan environment Sandbox yang sama. Isi tiga variabel berikut di `.env`.

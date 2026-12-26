@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AvailabilityRequest;
+use App\Models\RoomBlock;
 use App\Models\VillaUnit;
 use App\Services\VillaAvailability;
 use Illuminate\Support\Carbon;
@@ -25,6 +26,8 @@ class AvailabilityController extends Controller
         $reservations = $availability->reservations($month->toDateString(), $nextMonth->toDateString(), $admin, $checkIn, $checkOut);
 
         return view('availability.calendar', [
+            'maintenanceBlocks' => $admin ? RoomBlock::overlapping($month->toDateString(), $nextMonth->toDateString())
+                ->with('unit:id,name')->orderBy('starts_on')->orderBy('id')->get() : collect(),
             'admin' => $admin,
             'staff' => $staff,
             'units' => $units,

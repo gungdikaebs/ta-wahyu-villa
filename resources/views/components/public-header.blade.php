@@ -31,7 +31,16 @@
             @auth
                 <a href="{{ route(auth()->user()->role->dashboardRouteName()) }}"
                     class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-villa-accent px-4 text-white transition-colors hover:bg-villa-dark">
-                    <x-icon name="guest" class="size-4" /> {{ __('Dashboard') }}
+                    <x-icon name="dashboard" class="size-4" /> {{ __('Dashboard') }}
+                </a>
+                <a href="{{ route('profile.edit') }}" aria-label="{{ __('Profil saya') }}"
+                    title="{{ auth()->user()->name }}"
+                    class="inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-villa-line bg-villa-tint text-xs font-semibold text-villa-accent transition-colors hover:border-villa-accent">
+                    @if (auth()->user()->photoUrl() !== null)
+                        <img src="{{ auth()->user()->photoUrl() }}" alt="" class="size-full object-cover">
+                    @else
+                        <span aria-hidden="true">{{ collect(explode(' ', trim(auth()->user()->name)))->filter()->take(2)->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('') ?: 'U' }}</span>
+                    @endif
                 </a>
             @else
                 <a href="{{ route('login') }}"
@@ -65,6 +74,8 @@
                         @auth
                             <a href="{{ route(auth()->user()->role->dashboardRouteName()) }}"
                                 class="inline-flex min-h-11 items-center rounded-lg bg-villa-accent px-4 text-white">{{ __('Dashboard') }}</a>
+                            <a href="{{ route('profile.edit') }}"
+                                class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-villa-line px-4 text-villa-ink hover:bg-villa-tint">{{ __('Profil saya') }}</a>
                         @else
                             <a href="{{ route('login') }}"
                                 class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-villa-accent px-4 text-villa-accent"><x-icon

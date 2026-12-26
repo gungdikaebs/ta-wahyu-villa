@@ -7,6 +7,7 @@ use App\Enums\ReservationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateReservationStatusRequest;
 use App\Models\Reservation;
+use App\Models\VillaUnit;
 use App\Services\MidtransException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,6 +71,7 @@ class ReservationController extends Controller
         $reservation->load(['units:id,name', 'payment']);
 
         return view('admin.reservations.show', [
+            'units' => $reservation->source === 'offline' ? VillaUnit::query()->orderBy('number')->get(['id', 'name']) : collect(),
             'reservation' => $reservation,
             'listUrl' => route('admin.reservations.index', $request->only(['q', 'source', 'period', 'status', 'page'])),
         ]);

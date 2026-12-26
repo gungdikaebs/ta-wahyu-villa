@@ -94,5 +94,13 @@
                 </a>
             </div>
         </section>
+
+        @if ($reservation->source === 'offline' && $reservation->status === \App\Enums\ReservationStatus::Confirmed)
+            @if ($reservation->check_in->toDateString() >= today(config('app.villa_timezone'))->toDateString())
+                @include('admin.reservations.offline-correction')
+            @else
+                <p class="max-w-3xl text-sm text-villa-muted">Batas koreksi dan pembatalan reservasi offline sudah lewat. Perubahan tersedia hingga hari check-in (WITA).</p>
+            @endif
+        @endif
     </div>
 </x-layouts.dashboard>

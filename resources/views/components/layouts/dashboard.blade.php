@@ -207,16 +207,22 @@
         </nav>
 
         <div class="shrink-0 border-t border-villa-line bg-villa-card p-4">
-            <div class="flex items-center gap-3">
-                <span
-                    class="flex size-9 shrink-0 items-center justify-center rounded-full bg-villa-tint text-[13px] font-semibold text-villa-accent">
-                    {{ $initials !== '' ? $initials : 'U' }}
-                </span>
+            <a href="{{ route('profile.edit') }}" @if (request()->routeIs('profile.*')) aria-current="page" @endif
+                class="flex min-h-11 items-center gap-3 rounded-lg p-1.5 -m-1.5 transition-colors hover:bg-villa-tint aria-[current]:bg-villa-tint">
+                @if ($currentUser->photoUrl() !== null)
+                    <img src="{{ $currentUser->photoUrl() }}" alt="{{ $currentUser->name }}"
+                        class="size-9 shrink-0 rounded-full border border-villa-line object-cover">
+                @else
+                    <span
+                        class="flex size-9 shrink-0 items-center justify-center rounded-full bg-villa-tint text-[13px] font-semibold text-villa-accent">
+                        {{ $initials !== '' ? $initials : 'U' }}
+                    </span>
+                @endif
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-semibold text-villa-ink">{{ $currentUser->name }}</p>
                     <p class="truncate text-[13px] text-villa-muted">{{ $currentUser->email }}</p>
                 </div>
-            </div>
+            </a>
 
             <form method="POST" action="{{ route('logout') }}" class="mt-3">
                 @csrf
@@ -264,12 +270,16 @@
                         </a>
                     </div>
 
-                    <div class="hidden items-center gap-2.5 border-l border-villa-line pl-3 text-sm md:flex">
-                        <span class="font-medium text-villa-ink">{{ $currentUser->name }}</span>
-                        <span class="rounded-md bg-villa-tint px-2.5 py-1 text-[13px] font-medium text-villa-accent">
-                            {{ __($currentUser->role->label()) }}
-                        </span>
-                    </div>
+                    <a href="{{ route('profile.edit') }}" @if (request()->routeIs('profile.*')) aria-current="page" @endif
+                        aria-label="{{ __('Profil saya') }}"
+                        title="{{ $currentUser->name }} — {{ __($currentUser->role->label()) }}"
+                        class="inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-villa-line bg-villa-tint text-xs font-semibold text-villa-accent transition-colors hover:border-villa-accent aria-[current]:border-villa-accent aria-[current]:ring-2 aria-[current]:ring-villa-accent/30">
+                        @if ($currentUser->photoUrl() !== null)
+                            <img src="{{ $currentUser->photoUrl() }}" alt="" class="size-full object-cover">
+                        @else
+                            <span aria-hidden="true">{{ $initials !== '' ? $initials : 'U' }}</span>
+                        @endif
+                    </a>
                 </div>
             </div>
         </header>

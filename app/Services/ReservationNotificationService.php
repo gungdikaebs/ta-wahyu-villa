@@ -24,6 +24,8 @@ class ReservationNotificationService
             'reservation.confirmed' => ['Reservasi disetujui', 'Reservasi telah disetujui. Silakan selesaikan pembayaran sebelum batas waktu.'],
             'reservation.rejected' => ['Reservasi ditolak', 'Pengajuan reservasi telah ditolak.'],
             'reservation.cancelled' => ['Reservasi dibatalkan', 'Reservasi telah dibatalkan.'],
+            'reservation.offline_updated' => ['Reservasi offline diperbarui', 'Jadwal reservasi offline telah diperbarui oleh admin.'],
+            'reservation.offline_cancelled' => ['Reservasi offline dibatalkan', 'Kamar pada reservasi offline telah dilepas.'],
             'reservation.offline_confirmed' => ['Reservasi offline dikonfirmasi', 'Reservasi offline telah dikonfirmasi.'],
             'payment.paid' => ['Pembayaran terverifikasi', match (true) {
                 $payment?->status === PaymentStatus::Refunded => 'Pembayaran terverifikasi dan pengembalian dana telah dikonfirmasi.',

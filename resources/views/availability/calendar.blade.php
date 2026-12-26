@@ -12,7 +12,7 @@
 
 <x-dynamic-component :component="$staff ? 'layouts.dashboard' : 'layouts.public-site'" :title="$title">
     <section class="{{ $staff ? '' : 'villa-wrap py-10 sm:py-14 lg:py-16' }} flex flex-col gap-8 sm:gap-10">
-        <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <header @class(['flex flex-col gap-3', 'xl:flex-row xl:items-end xl:justify-between' => $admin, 'sm:flex-row sm:items-end sm:justify-between' => ! $admin])>
             <div>
                 @if ($staff)
                     <a href="{{ route($admin ? 'admin.dashboard' : 'owner.dashboard') }}"
@@ -23,7 +23,7 @@
                 <h1 class="{{ $staff ? 'text-3xl' : 'villa-serif text-4xl sm:text-5xl' }} mt-1 font-bold tracking-tight text-villa-dark">{{ __($title) }}</h1>
                 <p class="mt-2 max-w-[60ch] text-base leading-relaxed text-villa-muted">
                     @if ($admin)
-                        Lihat jadwal setiap kamar dan catat reservasi dari luar website.
+                        Atur jadwal kamar, catat reservasi offline, dan blok tanggal perbaikan.
                     @elseif ($staff)
                         {{ __('Pantau malam yang tersedia dan yang sudah terisi di setiap kamar.') }}
                     @else
@@ -32,9 +32,14 @@
                 </p>
             </div>
             @if ($admin && $units->isNotEmpty())
-                <a href="#reservasi-offline" class="{{ $buttonClass }} w-fit shrink-0">
-                    <x-icon name="plus" class="size-4" /> Tambah reservasi offline
-                </a>
+                <nav aria-label="Tindakan jadwal" class="flex flex-wrap gap-2 xl:justify-end">
+                    <a href="#perbaikan" class="villa-btn-secondary w-full sm:w-auto">
+                        <x-icon name="calendar" class="size-4" /> Blok tanggal perbaikan
+                    </a>
+                    <a href="#reservasi-offline" class="{{ $buttonClass }} w-full sm:w-auto">
+                        <x-icon name="plus" class="size-4" /> Tambah reservasi offline
+                    </a>
+                </nav>
             @endif
         </header>
 
@@ -168,11 +173,15 @@
                 <li class="inline-flex items-center gap-2">
                     <span aria-hidden="true" class="size-3 rounded-[3px] bg-red-100/80"></span> {{ __('Terisi') }}
                 </li>
-                @unless ($staff)
+                @if ($staff)
+                    <li class="inline-flex items-center gap-2">
+                        <span aria-hidden="true" class="size-3 rounded-[3px] bg-violet-100"></span> Perbaikan
+                    </li>
+                @else
                     <li class="inline-flex items-center gap-2">
                         <span aria-hidden="true" class="text-villa-muted/50">01</span> {{ __('Lewat') }}
                     </li>
-                @endunless
+                @endif
             </ul>
 
             <div class="grid gap-5 md:grid-cols-2 lg:gap-6">
@@ -185,6 +194,7 @@
         </section>
 
         @if ($admin)
+            @include('availability.maintenance')
             @include('availability.offline-reservations')
         @endif
     </section>

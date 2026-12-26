@@ -5,6 +5,7 @@
     $statuses = [
         'available' => ['Tersedia', 'text-villa-ink hover:bg-villa-tint/70'],
         'pending_payment' => ['Menunggu pembayaran (terkunci)', 'bg-amber-100/90 text-amber-950'],
+        'maintenance' => ['Perbaikan', 'bg-violet-100 text-violet-950'],
         'occupied' => ['Terisi', 'bg-red-100/80 text-red-900'],
         'past' => ['Lewat', 'text-villa-muted/45'],
     ];

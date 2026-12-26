@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\PaymentStatus;
 use App\Models\Reservation;
+use App\Models\RoomBlock;
 use App\Models\VillaUnit;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -36,10 +37,16 @@ class VillaAvailability
     }
 
     /** @param list<int> $roomIds */
-    public function ensureAvailable(array $roomIds, string $checkIn, string $checkOut): void
+    public function ensureAvailable(array $roomIds, string $checkIn, string $checkOut, ?int $exceptReservationId = null): void
     {
+        if (RoomBlock::overlapping($checkIn, $checkOut)->whereIn('room_id', $roomIds)
+            ->lockForUpdate()->first(['id'])) {
+            throw ValidationException::withMessages(['unit_ids' => __('Kamar yang dipilih tidak tersedia pada periode tersebut.')]);
+        }
+
         // Join the pivot in the locking read so MySQL sees the latest committed bookings.
         $conflict = Reservation::query()
+            ->when($exceptReservationId !== null, fn (Builder $query) => $query->where('reservations.id', '!=', $exceptReservationId))
             ->blocksInventory()
             ->overlapping($checkIn, $checkOut)
             ->join('reservation_villa_unit', 'reservations.id', '=', 'reservation_villa_unit.reservation_id')
@@ -117,6 +124,10 @@ class VillaAvailability
             }
         }
 
+        foreach (RoomBlock::overlapping($checkIn, $checkOut)->pluck('room_id') as $id) {
+            $occupied[$id] = true;
+        }
+
         return $occupied;
     }
 
@@ -143,6 +154,16 @@ class VillaAvailability
                 foreach ($reservation->units as $unit) {
                     $occupied[$unit->id][$day->toDateString()] = $status;
                 }
+            }
+        }
+
+        $blocks = RoomBlock::overlapping($monthStart, $nextMonth)
+            ->whereIn('room_id', $units->pluck('id')->all())->get(['room_id', 'starts_on', 'ends_on']);
+        foreach ($blocks as $block) {
+            $start = max($monthStart, $block->starts_on->toDateString());
+            $end = min($nextMonth, $block->ends_on->toDateString());
+            for ($date = Carbon::parse($start, $month->timezone); $date->toDateString() < $end; $date->addDay()) {
+                $occupied[$block->room_id][$date->toDateString()] = $staff ? 'maintenance' : 'occupied';
             }
         }
 
