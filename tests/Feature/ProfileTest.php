@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -117,4 +118,69 @@ test('user can update password only with the correct current password', function
         ->assertSessionHasNoErrors();
 
     expect(Hash::check('new-password-456', $user->refresh()->password))->toBeTrue();
+});
+
+test('user can save a phone number and admin sees whatsapp confirmation links', function () {
+    $customer = User::factory()->create(['phone' => null]);
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($customer)
+        ->from(route('profile.edit'))
+        ->patch(route('profile.update'), [
+            'name' => $customer->name,
+            'email' => $customer->email,
+            'phone' => 'bukan-nomor',
+        ])
+        ->assertRedirect(route('profile.edit'))
+        ->assertSessionHasErrors('phone');
+
+    $this->patch(route('profile.update'), [
+        'name' => $customer->name,
+        'email' => $customer->email,
+        'phone' => '8123123123',
+    ])->assertRedirect(route('profile.edit'))
+        ->assertSessionHasNoErrors();
+
+    expect($customer->refresh()->phone)->toBe('628123123123')
+        ->and($customer->whatsappUrl())->toBe('https://wa.me/628123123123');
+
+    $this->patch(route('profile.update'), [
+        'name' => $customer->name,
+        'email' => $customer->email,
+        'phone' => '0812123123',
+    ])->assertRedirect(route('profile.edit'))
+        ->assertSessionHasNoErrors();
+
+    expect($customer->refresh()->phone)->toBe('62812123123')
+        ->and($customer->whatsappUrl())->toBe('https://wa.me/62812123123');
+
+    $this->patch(route('profile.update'), [
+        'name' => $customer->name,
+        'email' => $customer->email,
+        'phone' => '0812-3456-7890',
+    ])->assertRedirect(route('profile.edit'))
+        ->assertSessionHasNoErrors();
+
+    expect($customer->refresh()->phone)->toBe('6281234567890')
+        ->and($customer->whatsappUrl())->toBe('https://wa.me/6281234567890');
+
+    $reservation = Reservation::factory()->create([
+        'source' => 'online',
+        'created_by' => $customer->id,
+        'guest_name' => $customer->name,
+        'check_in' => '2030-03-10',
+        'check_out' => '2030-03-12',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.customers.show', $customer))
+        ->assertOk()
+        ->assertSee('6281234567890')
+        ->assertSee('https://wa.me/6281234567890', false);
+
+    $this->get(route('admin.reservations.show', $reservation))
+        ->assertOk()
+        ->assertSee('6281234567890')
+        ->assertSee('Konfirmasi via WhatsApp')
+        ->assertSee('https://wa.me/6281234567890?text=', false);
 });

@@ -13,6 +13,16 @@ class UpdateProfileRequest extends FormRequest
         return $this->user() !== null;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('phone')) {
+            $raw = $this->input('phone');
+            $this->merge([
+                'phone' => is_string($raw) ? User::normalizePhone($raw) : $raw,
+            ]);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
@@ -25,6 +35,7 @@ class UpdateProfileRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->getKey()),
             ],
+            'phone' => ['nullable', 'string', 'regex:/^62[0-9]{7,15}$/'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
@@ -35,6 +46,7 @@ class UpdateProfileRequest extends FormRequest
         return [
             'name' => __('nama lengkap'),
             'email' => __('email'),
+            'phone' => __('nomor handphone'),
             'photo' => __('foto profil'),
         ];
     }

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -88,6 +89,12 @@ class Reservation extends Model
     public function units(): BelongsToMany
     {
         return $this->belongsToMany(VillaUnit::class)->withPivot('nightly_rate');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /** @return HasOne<Payment, $this> */

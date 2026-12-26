@@ -91,6 +91,26 @@
                         <x-input-error :messages="$errors->get('email')" />
                     </div>
 
+                    <div>
+                        <label for="profile-phone" class="block text-sm font-medium text-villa-ink">{{ __('Nomor handphone (WhatsApp)') }}</label>
+                        @php
+                            $rawPhone = (string) old('phone', $user->phone);
+                            $displayPhone = str_starts_with($rawPhone, '62') ? substr($rawPhone, 2) : $rawPhone;
+                        @endphp
+                        <div class="mt-1.5 flex min-h-12 overflow-hidden rounded-lg border border-villa-line bg-white transition-colors hover:border-villa-accent/55 focus-within:border-villa-accent @error('phone') border-rose-700 @enderror">
+                            <span aria-hidden="true" class="flex shrink-0 items-center border-r border-villa-line bg-villa-tint px-3.5 text-sm font-semibold tabular-nums text-villa-muted">
+                                62
+                            </span>
+                            <input id="profile-phone" name="phone" type="tel" inputmode="numeric" maxlength="20" autocomplete="tel-national"
+                                placeholder="81234567890" aria-describedby="profile-phone-help"
+                                value="{{ $displayPhone }}"
+                                class="block w-full min-w-0 bg-white px-3.5 py-2.5 text-base tabular-nums text-villa-ink focus:outline-none"
+                                @error('phone') aria-invalid="true" @enderror>
+                        </div>
+                        <p id="profile-phone-help" class="mt-1.5 text-[13px] text-villa-muted">{{ __('Digunakan admin untuk konfirmasi reservasi melalui WhatsApp.') }}</p>
+                        <x-input-error :messages="$errors->get('phone')" />
+                    </div>
+
                     <div class="pt-1">
                         <button type="submit" class="villa-btn-primary w-full sm:w-auto">
                             {{ __('Simpan profil') }}

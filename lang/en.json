@@ -379,5 +379,8 @@
     "email": "email",
     "foto profil": "profile photo",
     "kata sandi saat ini": "current password",
-    "kata sandi baru": "new password"
+    "kata sandi baru": "new password",
+    "Nomor handphone (WhatsApp)": "Phone number (WhatsApp)",
+    "Digunakan admin untuk konfirmasi reservasi melalui WhatsApp.": "Used by the villa admin to confirm bookings via WhatsApp.",
+    "nomor handphone": "phone number"
 }

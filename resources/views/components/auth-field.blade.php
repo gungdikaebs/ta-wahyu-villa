@@ -1,4 +1,4 @@
-@props(['name', 'label', 'type' => 'text'])
+@props(['name', 'label', 'type' => 'text', 'required' => true])
 
 @php($invalid = $errors->has($name))
 
@@ -9,7 +9,7 @@
         id="{{ $name }}"
         name="{{ $name }}"
         type="{{ $type }}"
-        required
+        @required($required)
         @if ($invalid)
             aria-invalid="true"
             aria-describedby="{{ $name }}-error"

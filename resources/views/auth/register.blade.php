@@ -11,6 +11,23 @@
 
         <x-auth-field name="name" label="Nama lengkap" autocomplete="name" :value="old('name')" />
         <x-auth-field name="email" label="Email" type="email" autocomplete="username" :value="old('email')" />
+        <div>
+            <label for="phone" class="mb-2 block text-sm font-medium text-villa-ink">{{ __('Nomor handphone (WhatsApp)') }}</label>
+            @php
+                $rawPhone = (string) old('phone');
+                $displayPhone = str_starts_with($rawPhone, '62') ? substr($rawPhone, 2) : $rawPhone;
+            @endphp
+            <div class="flex min-h-12 overflow-hidden rounded-lg border bg-white transition-colors focus-within:border-villa-accent {{ $errors->has('phone') ? 'border-rose-700' : 'border-villa-line hover:border-villa-accent/55' }}">
+                <span aria-hidden="true" class="flex shrink-0 items-center border-r border-villa-line bg-villa-tint px-3.5 text-sm font-semibold tabular-nums text-villa-muted">
+                    62
+                </span>
+                <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="20" autocomplete="tel-national"
+                    placeholder="81234567890" value="{{ $displayPhone }}"
+                    @if ($errors->has('phone')) aria-invalid="true" aria-describedby="phone-error" @endif
+                    class="block w-full min-w-0 bg-white px-3.5 py-2.5 text-base tabular-nums text-villa-ink focus:outline-none">
+            </div>
+            <x-input-error :messages="$errors->get('phone')" id="phone-error" role="alert" />
+        </div>
         <x-auth-field name="password" label="Kata sandi" type="password" autocomplete="new-password" />
         <x-auth-field name="password_confirmation" label="Konfirmasi kata sandi" type="password" autocomplete="new-password" />
 

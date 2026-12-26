@@ -54,10 +54,21 @@ class ReservationController extends Controller
             'status' => $status,
         ], fn (string $value): bool => $value !== '');
 
+        $summary = Reservation::query()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as pending', [ReservationStatus::Pending->value])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as confirmed', [ReservationStatus::Confirmed->value])
+            ->first();
+
         return view('admin.reservations.index', [
             'reservations' => $reservations->orderByDesc('check_in')->orderByDesc('id')
                 ->paginate(15)
                 ->appends($filters),
+            'stats' => [
+                'total' => (int) ($summary?->total ?? 0),
+                'pending' => (int) ($summary?->pending ?? 0),
+                'confirmed' => (int) ($summary?->confirmed ?? 0),
+            ],
             'search' => $search,
             'source' => $source,
             'period' => $period,
@@ -68,7 +79,13 @@ class ReservationController extends Controller
 
     public function show(Request $request, Reservation $reservation): View
     {
-        $reservation->load(['units:id,name', 'payment']);
+        $relations = ['units:id,name', 'payment'];
+
+        if ($reservation->source === 'online') {
+            $relations[] = 'customer:id,name,phone';
+        }
+
+        $reservation->load($relations);
 
         return view('admin.reservations.show', [
             'units' => $reservation->source === 'offline' ? VillaUnit::query()->orderBy('number')->get(['id', 'name']) : collect(),

@@ -28,6 +28,7 @@ class RegisterController extends Controller
         $user = User::create($request->safe()->only([
             'name',
             'email',
+            'phone',
             'password',
         ]));
 

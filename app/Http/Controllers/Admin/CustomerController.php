@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PaymentStatus;
+use App\Enums\ReservationStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -22,13 +25,17 @@ class CustomerController extends Controller
 
             $customers->where(function (Builder $query) use ($pattern): void {
                 $query->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereRaw("email LIKE ? ESCAPE '!'", [$pattern]);
+                    ->orWhereRaw("email LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("phone LIKE ? ESCAPE '!'", [$pattern]);
             });
         }
 
         return view('admin.customers.index', [
-            'customers' => $customers->latest()->orderByDesc('id')
-                ->paginate(15, ['id', 'name', 'email', 'created_at'])
+            'customers' => $customers
+                ->withCount(['reservations' => fn (Builder $query) => $query->where('source', 'online')])
+                ->latest()
+                ->orderByDesc('id')
+                ->paginate(15, ['id', 'name', 'email', 'phone', 'photo_path', 'created_at'])
                 ->appends($search === '' ? [] : ['q' => $search]),
             'search' => $search,
         ]);
@@ -38,8 +45,26 @@ class CustomerController extends Controller
     {
         abort_unless($customer->isUser(), 404);
 
+        $reservations = Reservation::query()
+            ->where('source', 'online')
+            ->where('created_by', $customer->getKey())
+            ->with(['units:id,name', 'payment:id,reservation_id,status,amount'])
+            ->orderByDesc('check_in')
+            ->orderByDesc('id')
+            ->get();
+
+        $totalPaid = $reservations
+            ->filter(fn (Reservation $reservation): bool => $reservation->payment?->status === PaymentStatus::Paid)
+            ->sum(fn (Reservation $reservation): int => (int) ($reservation->payment?->amount ?? 0));
+
         return view('admin.customers.show', [
             'customer' => $customer,
+            'reservations' => $reservations,
+            'stats' => [
+                'total' => $reservations->count(),
+                'confirmed' => $reservations->where('status', ReservationStatus::Confirmed)->count(),
+                'total_paid' => $totalPaid,
+            ],
             'listUrl' => route('admin.customers.index', $request->only(['q', 'page'])),
         ]);
     }

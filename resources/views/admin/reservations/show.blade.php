@@ -62,6 +62,12 @@
                     <dt class="text-sm font-medium text-villa-muted">Nama tamu</dt>
                     <dd class="mt-1 wrap-anywhere">{{ $reservation->guest_name }}</dd>
                 </div>
+                @if ($reservation->source === 'online')
+                    <div>
+                        <dt class="text-sm font-medium text-villa-muted">Nomor handphone (WhatsApp)</dt>
+                        <dd class="mt-1 tabular-nums">{{ $reservation->customer?->phone ?: 'Belum diisi' }}</dd>
+                    </div>
+                @endif
                 <div>
                     <dt class="text-sm font-medium text-villa-muted">Sumber reservasi</dt>
                     <dd class="mt-1">{{ ucfirst($reservation->source) }}</dd>
@@ -87,11 +93,24 @@
                     <dd class="mt-1">{{ $reservation->units->pluck('name')->join(', ') ?: 'Kamar belum tercatat' }}</dd>
                 </div>
             </dl>
-            <div class="border-t border-villa-line p-4 sm:px-6">
+            <div class="flex flex-wrap gap-2 border-t border-villa-line p-4 sm:px-6">
                 <a href="{{ route('admin.schedule', ['month' => $reservation->check_in->format('Y-m')]) }}" class="villa-btn-secondary">
                     <x-icon name="calendar" class="size-4" />
                     {{ $reservation->status === \App\Enums\ReservationStatus::Confirmed ? 'Lihat di kalender' : 'Periksa kalender' }}
                 </a>
+                @if ($reservation->source === 'online' && $reservation->customer?->phone)
+                    @php
+                        $whatsappMessage = 'Halo '.$reservation->guest_name.', kami dari Wahyu Villa Canggu ingin mengonfirmasi reservasi #'.$reservation->id
+                            .' ('.$reservation->check_in->locale('id')->translatedFormat('d F Y').' – '.$reservation->check_out->locale('id')->translatedFormat('d F Y').').';
+                        $whatsappUrl = $reservation->customer->whatsappUrl($whatsappMessage);
+                    @endphp
+                    @if ($whatsappUrl !== null)
+                        <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-800">
+                            Konfirmasi via WhatsApp
+                        </a>
+                    @endif
+                @endif
             </div>
         </section>
 
