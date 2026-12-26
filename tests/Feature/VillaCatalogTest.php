@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Reservation;
 use App\Models\VillaUnit;
 use Database\Seeders\VillaUnitSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 test('the homepage shows current unit data and links to its details', function () {
@@ -17,11 +19,12 @@ test('the homepage shows current unit data and links to its details', function (
         ->assertSee('Unit dengan taman')
         ->assertSee('4 tamu')
         ->assertSee('Rp850.000')
-        ->assertSee(route('villas.index').'#unit-'.$unit->id);
+        ->assertSee(route('villas.show', $unit));
 
     $this->get(route('villas.index'))
         ->assertOk()
-        ->assertSee('id="unit-'.$unit->id.'"', false);
+        ->assertSee('id="unit-'.$unit->id.'"', false)
+        ->assertSee(route('villas.show', $unit));
 });
 
 test('visitors can see both villa units and their published information', function () {
@@ -60,4 +63,44 @@ test('seeding the catalog again preserves the information entered by admin', fun
         'name' => 'Unit 1 dengan taman',
         'nightly_rate' => 750000,
     ]);
+});
+
+test('visitors can view a room detail page with facilities and its availability calendar without guest names', function () {
+    $this->travelTo(Carbon::parse('2030-03-05 12:00', 'Asia/Makassar'));
+    $room = VillaUnit::factory()->create([
+        'number' => 1,
+        'name' => 'Kamar Melati',
+        'description' => 'Kamar tenang menghadap taman.',
+        'facilities' => "- AC\n- Wi-Fi cepat\n- Kolam renang",
+        'capacity' => 4,
+        'nightly_rate' => 850000,
+    ]);
+    $other = VillaUnit::factory()->create(['number' => 2, 'name' => 'Kamar Kenanga']);
+    Reservation::factory()->hasAttached($room, [], 'units')->create([
+        'guest_name' => 'Tamu Rahasia Melati',
+        'check_in' => '2030-03-10',
+        'check_out' => '2030-03-12',
+    ]);
+
+    $this->get(route('villas.show', $room))
+        ->assertOk()
+        ->assertSee('Kamar Melati')
+        ->assertSee('Kamar tenang menghadap taman.')
+        ->assertSee('AC')
+        ->assertSee('Wi-Fi cepat')
+        ->assertSee('Kolam renang')
+        ->assertSee('Rp850.000')
+        ->assertSee('Pesan kamar')
+        ->assertSee(route('reservations.create'))
+        ->assertSee('Lihat jadwal kosong')
+        ->assertSee('data-date="2030-03-10" data-status="occupied"', false)
+        ->assertSee('data-date="2030-03-12" data-status="available"', false)
+        ->assertSee($other->name)
+        ->assertDontSee('Tamu Rahasia Melati');
+
+    $this->get(route('reservations.create'))->assertRedirect(route('login'));
+
+    $this->get(route('villas.show', ['villaUnit' => $room, 'month' => '2030-04']))
+        ->assertOk()
+        ->assertSee('data-date="2030-04-01" data-status="available"', false);
 });

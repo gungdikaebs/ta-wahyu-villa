@@ -1,4 +1,4 @@
-@props(['unit', 'days', 'monthLabel', 'compact' => false])
+@props(['unit', 'days', 'monthLabel', 'compact' => false, 'heading' => null])
 
 @php
     $today = today(config('app.villa_timezone'))->toDateString();
@@ -25,7 +25,7 @@
         </div>
     @else
         <div class="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-villa-line pb-4">
-            <h3 class="text-lg font-semibold tracking-tight text-villa-ink">{{ $unit->name }}</h3>
+            <h3 class="text-lg font-semibold tracking-tight text-villa-ink">{{ $heading ?? $unit->name }}</h3>
             <span class="text-[13px] font-medium tabular-nums text-villa-muted">
                 {{ $availableCount > 0 ? $availableCount.__(' malam tersedia') : __('Penuh bulan ini') }}
             </span>

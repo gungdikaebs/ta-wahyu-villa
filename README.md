@@ -1,58 +1,177 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Informasi Reservasi Wahyu Villa Canggu
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web untuk memesan kamar, mencatat reservasi dari luar situs, dan memantau pembayaran di Wahyu Villa Canggu, Bali. Tamu bisa memesan beberapa kamar dalam satu reservasi, membayar melalui Midtrans Snap Sandbox, serta memberikan ulasan dan masukan pribadi.
 
-## About Laravel
+**Panduan cepat** · [Instalasi lokal](#instalasi-lokal) · [Akun dan hak akses](#akun-dan-hak-akses) · [Reservasi](#reservasi) · [Pembayaran](#pembayaran-midtrans-sandbox) · [Ulasan](#ulasan-dan-masukan-pribadi) · [Operasional](#operasional) · [Dokumentasi teknis](#dokumentasi-teknis)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Instalasi lokal
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Jalankan perintah dari direktori yang berisi `artisan`. Proyek menggunakan Laravel 13, Blade, Tailwind CSS 4, Vite 8, dan MySQL. Siapkan PHP 8.4.1 atau versi 8.x yang lebih baru untuk memasang dependensi pengembangan, Composer 2, Node.js 22.12+ dan npm. Aktifkan ekstensi PHP untuk MySQL, SQLite, dan pemrosesan gambar.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Pasang dependensi dan siapkan environment
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+npm ci
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Pada instalasi baru, salin [contoh konfigurasi](.env.example) dan buat kunci aplikasi satu kali. Bila proyek sudah memiliki `.env`, gunakan konfigurasi yang ada dan pertahankan `APP_KEY`.
 
-## Contributing
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 2. Buat database dan isi data awal
 
-## Code of Conduct
+Buat database MySQL kosong khusus pengembangan. Contoh berikut mengikuti nama database di `.env.example`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```sql
+CREATE DATABASE tugas_akhir_booking CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-## Security Vulnerabilities
+Sesuaikan koneksi di `.env` dengan akun MySQL lokal. Gunakan alamat yang sama saat membuka situs agar sesi login dan URL aset konsisten.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```dotenv
+APP_ENV=local
+APP_URL=http://localhost:8000
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=tugas_akhir_booking
+DB_USERNAME=nama_pengguna_lokal
+DB_PASSWORD=kata_sandi_lokal
+```
 
-## License
+Setelah memastikan koneksi mengarah ke database pengembangan, jalankan:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan config:clear
+php artisan migrate --seed
+php artisan storage:link
+```
+
+Seeder membuat **Kamar 1**, **Kamar 2**, dan dua akun demo. Jika tautan `public/storage` sudah benar, langkah `storage:link` cukup dilakukan sekali. Untuk memperbarui instalasi yang sudah memiliki data, gunakan `php artisan migrate` setelah memasang dependensi.
+
+### 3. Jalankan aplikasi
+
+```bash
+composer run dev
+```
+
+Buka [beranda lokal](http://localhost:8000). Dalam environment lokal, perintah ini juga menjalankan scheduler. Jika menjalankan proses secara terpisah, buka tiga terminal untuk `php artisan serve`, `npm run dev`, dan `php artisan schedule:work`.
+
+**Sebelum mencoba pemesanan**, masuk sebagai admin dan buka **Kelola kamar → Edit**. Isi kapasitas dan tarif per malam untuk setiap kamar, lalu lengkapi fasilitas, deskripsi, dan foto. Seeder awal hanya mengisi nomor dan nama kamar. Tarif yang valid diperlukan untuk menghitung tagihan online.
+
+## Akun dan hak akses
+
+Akun berikut tersedia pada database lokal baru setelah `php artisan migrate --seed`. Gunakan akun demo hanya untuk pengembangan. Siapkan kredensial baru untuk lingkungan yang dapat diakses publik.
+
+| Peran | Akun demo | Kata sandi demo | Akses utama |
+| --- | --- | --- | --- |
+| Pengunjung | Tanpa login | — | Beranda, katalog dan detail kamar, kalender ketersediaan, destinasi, dan ulasan publik |
+| Tamu (`user`) | `user@example.com` | `password` | Dashboard, pengajuan dan riwayat reservasi sendiri, pembayaran, pembatalan, ulasan dan masukan |
+| Admin (`admin`) | `admin@example.com` | `password` | Kamar, pelanggan, jadwal, reservasi online dan offline, pembayaran, refund, laporan, destinasi, serta akses baca ulasan dan masukan |
+| Pemilik (`owner`) | Dibuat terpisah | Ditentukan saat pembuatan | Ringkasan operasional, jadwal, pembayaran, laporan, serta akses baca ulasan dan masukan |
+
+Registrasi publik menghasilkan akun tamu. Untuk menyiapkan **owner lokal**, daftarkan akun baru khusus pemilik melalui [Registrasi](http://localhost:8000/register), lalu keluar dari akun itu. Jalankan `php artisan tinker` dan masukkan kode berikut setelah mengganti email sesuai akun yang baru dibuat.
+
+```php
+$owner = App\Models\User::where('email', 'owner@example.com')->firstOrFail();
+$owner->role = App\Enums\UserRole::Owner;
+$owner->saveOrFail();
+```
+
+Ketik `exit`, lalu masuk kembali dengan akun pemilik. Pilih akun khusus demo karena perubahan peran memengaruhi akses riwayat reservasi pelanggan.
+
+## Reservasi
+
+Tanggal menginap, batas pembatalan, ulasan, dan periode laporan mengikuti **WITA (Asia/Makassar)**. Pemesanan dihitung per malam. Tamu berikutnya dapat check-in pada tanggal check-out tamu sebelumnya.
+
+1. **Tamu** memilih tanggal di [Cek ketersediaan](http://localhost:8000/ketersediaan), menentukan jumlah tamu, lalu memilih satu atau beberapa kamar. Sistem memeriksa ketersediaan dan kapasitas. Pengajuan masuk ke **Reservasi Saya** dengan status *Menunggu konfirmasi*.
+2. **Admin** membuka **Kelola reservasi** dan meninjau pengajuan. Selama menunggu, kamar masih tersedia bagi pemesan lain. Saat admin menyetujui, sistem memeriksa ulang semua kamar dalam satu transaksi. Jika satu kamar bentrok, seluruh persetujuan gagal.
+3. **Setelah disetujui**, kalender menahan kamar dan sistem membuat tagihan sebesar 100% biaya menginap. Totalnya adalah jumlah tarif malam seluruh kamar terpilih dikalikan jumlah malam. Tenggat **dua jam** dimulai ketika admin menyetujui reservasi.
+4. **Tamu** membuka **Reservasi Saya → Detail Reservasi → Bayar sekarang**. Setelah server memverifikasi pembayaran, status berubah menjadi *Lunas*. Jika tenggat terlewati, sistem memeriksa status transaksi ke Midtrans sebelum melepaskan kamar.
+5. **Pembatalan mandiri** untuk reservasi aktif tersedia sampai akhir hari H-3 sebelum check-in. Contohnya, jika check-in tanggal 10 Januari, batasnya 7 Januari pukul 23.59 WITA. Pembatalan berlaku untuk seluruh kamar dalam reservasi. Bila sudah lunas, admin memproses pengembalian penuh.
+
+**Reservasi offline.** Admin membuka **Jadwal**, memilih tanggal dan kamar, lalu mencatat nama tamu. Reservasi offline yang berhasil disimpan langsung menutup kalender untuk periode tersebut. Laporan reservasi mencakup pemesanan offline. Nominal pembayaran offline belum dicatat dalam laporan pembayaran.
+
+## Pembayaran Midtrans Sandbox
+
+Integrasi saat ini memakai **Midtrans Snap Redirect Sandbox**. Gunakan kredensial dari merchant dan environment Sandbox yang sama. Isi tiga variabel berikut di `.env`.
+
+| Variabel | Kegunaan |
+| --- | --- |
+| `MIDTRANS_SERVER_KEY` | Autentikasi permintaan server ke API Midtrans |
+| `MIDTRANS_CLIENT_KEY` | Konfigurasi Client Key merchant Sandbox |
+| `MIDTRANS_SIGNATURE_SECRET_KEY` | Verifikasi tanda tangan notifikasi pembayaran masuk |
+
+Simpan kunci di environment server. Hindari memasukkan nilai rahasia ke Git, tangkapan layar, atau log. Setelah mengubah konfigurasi, jalankan `php artisan config:clear` dan mulai ulang proses aplikasi yang sedang berjalan.
+
+- Untuk menerima notifikasi langsung, arahkan **Payment Notification URL** di dashboard Sandbox ke `https://domain-demo-anda/midtrans/notifications`. Ganti domain contoh dengan host HTTPS aplikasi yang dapat dijangkau Midtrans. Alamat `localhost` hanya dapat dijangkau dari komputer lokal.
+- Saat demo, gunakan simulator Sandbox. Tamu bisa memilih **Perbarui status pembayaran** di detail reservasi. Server memverifikasi status melalui API Midtrans. Kembali dari halaman checkout saja belum membuktikan pembayaran lunas.
+- Admin dapat memproses refund melalui API pada kanal yang mendukungnya. Untuk refund manual, catat referensi setelah dana benar-benar dikembalikan. Periksa transaksi berstatus *Perlu pemeriksaan* di panel pembayaran.
+
+Lihat [integrasi Midtrans](app/Services/MidtransGateway.php) dan [aturan transaksi](app/Services/PaymentService.php) untuk detail implementasi.
+
+## Ulasan dan masukan pribadi
+
+Buka **Reservasi Saya → Detail Reservasi → Ulasan dan masukan**. Kedua formulir tersedia mulai **pukul 00.00 WITA pada tanggal check-in** untuk reservasi online milik tamu yang **dikonfirmasi dan lunas**. Tamu yang check-in tanggal 10 dan check-out tanggal 12 bisa mengirim keduanya sejak tanggal 10. Setiap reservasi memberi satu kesempatan untuk tiap bagian, termasuk jika memesan beberapa kamar.
+
+| Bagian | Isi | Pembaca |
+| --- | --- | --- |
+| Ulasan publik | Nilai 1–5 bintang dan komentar hingga 1.500 karakter | Semua pengunjung setelah tamu memilih **Terbitkan ulasan** |
+| Masukan pribadi | Saran atau keluhan hingga 3.000 karakter | Tamu penulis, admin, dan pemilik villa |
+
+Tamu dapat mengirim salah satu atau keduanya secara terpisah dalam urutan apa pun. Ulasan langsung terbit tanpa moderasi. Beranda menampilkan tiga ulasan terbaru, beserta nama depan, inisial bila tersedia, bulan menginap, nilai, dan komentar. Rata-rata dihitung dari semua ulasan yang terbit. Hindari mencantumkan data pribadi dalam komentar publik.
+
+Admin dan pemilik membaca kiriman melalui **Ulasan dan masukan**. Tamu dengan ulasan lama yang masih tertahan atau pernah ditolak dapat memilih **Terbitkan ulasan saya** untuk menerbitkan nilai dan komentar aslinya.
+
+## Operasional
+
+- **Katalog dan destinasi.** Pengunjung dapat membuka [katalog kamar](http://localhost:8000/unit-villa) dan [daftar destinasi](http://localhost:8000/destinasi). Admin mengelola nama dan deskripsi destinasi dalam bahasa Indonesia dan Inggris, foto, urutan, visibilitas, serta jarak opsional. Contoh input jarak adalah 300 m atau 1,5 km. Tiga destinasi aktif pertama tampil di beranda.
+- **Bahasa.** Pilihan ID/EN disimpan dalam sesi. Bahasa awal adalah Indonesia. Komentar tamu ditampilkan dalam bahasa penulis.
+- **Notifikasi.** Ikon lonceng membuka pemberitahuan aplikasi. Pengguna bisa memfilter, membuka, atau menandai pesan sudah dibaca. Admin dan pemilik menerima pemberitahuan ketika tamu mengirim masukan pribadi atau menerbitkan ulasan.
+- **Laporan.** Admin dan pemilik dapat memfilter laporan reservasi dan pembayaran berdasarkan periode. Laporan reservasi menggunakan tanggal check-in. Laporan pembayaran memakai waktu pelunasan dan waktu refund terkonfirmasi. Reservasi beberapa kamar dihitung satu kali.
+
+### Penjadwal Laravel
+
+| Perintah | Jadwal | Fungsi |
+| --- | --- | --- |
+| `php artisan app:reconcile-payments` | Setiap menit | Menyinkronkan status pembayaran dan menindaklanjuti tagihan kedaluwarsa |
+| `php artisan app:invite-stay-reviews` | Setiap jam pada menit 00 WITA | Mengundang tamu yang memenuhi syarat dan belum memberikan rating, termasuk yang sudah mengirim masukan pribadi |
+
+Formulir tersedia sesuai tanggal meskipun undangan belum masuk. Proses undangan pertama juga mencakup reservasi lama yang memenuhi syarat. Gunakan `php artisan schedule:list` untuk melihat jadwal. Di server, arahkan cron ke direktori aplikasi dan jalankan `php artisan schedule:run` setiap menit. Gunakan satu mekanisme penjadwalan per lingkungan.
+
+### Kendala yang sering ditemui
+
+| Gejala | Yang perlu diperiksa |
+| --- | --- |
+| Kamar tampil tetapi belum bisa dipesan | Cek kapasitas, tarif, jumlah tamu, dan benturan tanggal di jadwal admin. |
+| Foto unggahan tidak tampil | Periksa tautan `public/storage`, akses baca berkas, dan `APP_URL`. |
+| Tampilan belum diperbarui | Pastikan Vite berjalan atau jalankan `npm run build`. Jika server Vite sudah berhenti, periksa apakah penanda `public/hot` masih menunjuk ke proses lama. |
+| Status pembayaran belum berubah | Periksa kredensial Sandbox, URL webhook, dan scheduler. Gunakan tombol pembaruan status dari detail reservasi. |
+| Form ulasan belum muncul | Cek akun pemesan, sumber online, status dikonfirmasi, pembayaran lunas, tanggal check-in WITA, dan apakah ulasan sudah dikirim. |
+
+## Dokumentasi teknis
+
+| Area | Referensi |
+| --- | --- |
+| Rute dan pembatasan akses | [Rute web](routes/web.php), [peran pengguna](app/Enums/UserRole.php), [akun demo](database/seeders/DatabaseSeeder.php) |
+| Kamar dan kalender | [VillaUnit](app/Models/VillaUnit.php), [VillaAvailability](app/Services/VillaAvailability.php), [aturan reservasi](app/Models/Reservation.php) |
+| Pembayaran dan notifikasi | [PaymentService](app/Services/PaymentService.php), [pemicu notifikasi](app/Services/ReservationNotificationService.php), [jadwal](routes/console.php) |
+| Ulasan dan privasi | [StayReviewController](app/Http/Controllers/StayReviewController.php), [formulir tamu](resources/views/reservations/stay-review.blade.php), [publikasi](app/Models/StayReview.php) |
+| Data dan laporan | [Migrasi](database/migrations), [seeder](database/seeders), [ReportService](app/Services/ReportService.php) |
+
+### Pengujian dan pemeriksaan kode
+
+Gunakan environment pengujian yang terisolasi. [phpunit.xml](phpunit.xml) mengatur SQLite dalam memori. Pastikan konfigurasi pengujian mengarah ke database uji sebelum menjalankan Pest.
+
+```bash
+php artisan config:clear
+vendor/bin/pest --compact
+vendor/bin/pint --dirty
+npm run build
+```
+
+Integrasi yang masih perlu diverifikasi di lingkungan demo mencakup pengiriman webhook langsung melalui HTTPS, refund API Sandbox, dan undangan terjadwal. Alur ulasan per peran serta tampilan desktop dan seluler perlu diperiksa sebelum demonstrasi.

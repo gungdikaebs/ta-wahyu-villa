@@ -32,6 +32,9 @@ Route::post('/bahasa', function (Request $request) {
 Route::get('/', VillaCatalogController::class)->name('home');
 Route::get('/destinasi', DestinationController::class)->name('destinations.index');
 Route::get('/unit-villa', VillaCatalogController::class)->name('villas.index');
+Route::get('/unit-villa/{villaUnit}', [VillaCatalogController::class, 'show'])
+    ->whereNumber('villaUnit')
+    ->name('villas.show');
 Route::get('/ketersediaan', AvailabilityController::class)->name('availability.index');
 Route::post('/midtrans/notifications', PaymentNotificationController::class)->name('midtrans.notifications');
 

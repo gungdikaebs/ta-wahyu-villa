@@ -82,8 +82,8 @@
                 <li class="flex flex-col items-center gap-2 lg:flex-row"><x-icon name="calendar" /> {{ __('Reservasi online') }}
                 </li>
             </ul>
-            <a href="{{ route('villas.index') }}" class="villa-home-link mt-4">
-                {{ __('Lihat detail kamar') }} <x-icon name="arrow-right" />
+            <a href="#pilihan-unit" class="villa-home-link mt-4">
+                {{ __('Lihat pilihan kamar') }} <x-icon name="arrow-right" />
             </a>
         </div>
     </section>
@@ -178,22 +178,29 @@
 
     @if ($reviews->isNotEmpty())
         <section aria-labelledby="reviews-title" class="border-t border-villa-line bg-villa-card">
-            <div class="villa-wrap py-12 lg:py-16">
-                <div class="flex flex-wrap items-baseline justify-between gap-4">
-                    <h2 id="reviews-title" class="villa-section-title">{{ __('Pengalaman tamu') }}</h2>
-                    <p class="font-semibold text-villa-accent">
-                        <span aria-hidden="true">★</span> {{ number_format($reviewSummary->average, 1, app()->getLocale() === 'id' ? ',' : '.', '') }}/5
-                        · {{ $reviewSummary->total }} {{ __('ulasan') }}
-                    </p>
+            <div class="villa-wrap py-14 lg:py-20">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p class="villa-eyebrow">{{ __('Ulasan') }}</p>
+                        <h2 id="reviews-title" class="villa-section-title">{{ __('Pengalaman tamu') }}</h2>
+                    </div>
+                    <div class="flex items-center gap-3 text-sm text-villa-muted">
+                        <x-rating-stars :rating="round($reviewSummary->average)" />
+                        <p class="tabular-nums">
+                            <strong class="font-semibold text-villa-dark">{{ number_format($reviewSummary->average, 1, app()->getLocale() === 'id' ? ',' : '.', '') }}/5</strong>
+                            · {{ $reviewSummary->total }} {{ __('ulasan') }}
+                        </p>
+                    </div>
                 </div>
-                <div class="mt-7 grid gap-7 md:grid-cols-3">
+                <div class="mt-8 grid gap-8 md:grid-cols-3 lg:gap-10">
                     @foreach ($reviews as $review)
-                        <figure class="min-w-0 border-t border-villa-line pt-5 wrap-anywhere">
-                            <div class="text-villa-accent" aria-label="{{ $review['rating'] }}/5">
-                                <span aria-hidden="true">{{ str_repeat('★', $review['rating']) }}{{ str_repeat('☆', 5 - $review['rating']) }}</span>
-                            </div>
-                            <blockquote class="mt-3 whitespace-pre-line leading-relaxed text-villa-ink">{{ $review['comment'] }}</blockquote>
-                            <figcaption class="mt-4 text-sm text-villa-muted"><strong class="text-villa-dark">{{ $review['author'] }}</strong> · {{ $review['month'] }}</figcaption>
+                        <figure class="flex min-w-0 flex-col border-t border-villa-line pt-6 wrap-anywhere">
+                            <x-rating-stars :rating="$review['rating']" />
+                            <blockquote class="mt-4 whitespace-pre-line text-base leading-relaxed text-villa-ink">{{ $review['comment'] }}</blockquote>
+                            <figcaption class="mt-auto flex items-baseline justify-between gap-3 pt-5 text-sm text-villa-muted">
+                                <strong class="font-semibold text-villa-dark">{{ $review['author'] }}</strong>
+                                <span class="shrink-0 tabular-nums">{{ $review['month'] }}</span>
+                            </figcaption>
                         </figure>
                     @endforeach
                 </div>
